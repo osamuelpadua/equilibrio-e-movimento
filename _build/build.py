@@ -1,0 +1,501 @@
+# Gera index.html (Dr. Dorivaldo) e geovana/index.html (Dra. Geovana)
+# a partir da estrutura da LP do Dr. Augusto (jose-augusto/index.html).
+# Uso: python _build/build.py
+import os, re, html, json
+from urllib.parse import quote
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REF = os.path.join(os.path.dirname(RAIZ), 'jose-augusto', 'index.html')
+ref = open(REF, encoding='utf8').read()
+
+# Trecho reaproveitado sem mudança: modal de depoimento + script (carrossel, FAQ, animações)
+i_modal = ref.index('  <!-- Modal de depoimento completo -->')
+i_end = ref.index('</body>')
+MODAL_E_SCRIPT = ref[i_modal:i_end]
+# ícones reaproveitados
+WPP_SVG = re.search(r'<a [^>]*class="whatsapp-float".*?(<svg.*?</svg>)', ref, re.S).group(1)
+CARD_ICONS = re.findall(r'<div class="card-icon">(.*?)</div>', ref, re.S)
+CARD_ICONS = [c.replace('#C6EE52', '#D4B05A').replace('#EEEDE6', '#E3CBB4') for c in CARD_ICONS]
+BADGE = '<span class="rc-badge" aria-hidden="true"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+FAQ_ICON = '''<span class="faq-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M5.5 8.5L11 14L16.5 8.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>'''
+POS_ICON = '<span class="pos-card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 10v6"/></svg></span>'
+ICON_PIN = '''<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 24C17.5 19.7 21 16.5 21 11.8C21 7.9 17.9 5 14 5C10.1 5 7 7.9 7 11.8C7 16.5 10.5 19.7 14 24Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="14" cy="12" r="2.6" fill="currentColor"/></svg>'''
+ICON_TEL = re.search(r'(<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">\s*<path d="M20.7149.*?</svg>)', ref, re.S).group(1)
+ICON_IG = '''<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4.25" y="4.25" width="19.5" height="19.5" rx="5.75" stroke="currentColor" stroke-width="2.1"/><circle cx="14" cy="14" r="4.65" stroke="currentColor" stroke-width="2.1"/><circle cx="20.2" cy="7.8" r="1.4" fill="currentColor"/></svg>'''
+
+ENDERECO = 'R. Margarida, 30 - Jardim das Paineiras, Chavantes - SP'
+CEP = '18970-150'
+GEO = (-23.0436647, -49.7092004)
+MAPA_EMBED = 'https://www.google.com/maps?q=Cl%C3%ADnica%20Equil%C3%ADbrio%20e%20Movimento%2C%20R.%20Margarida%2C%2030%2C%20Chavantes%20-%20SP&z=17&output=embed'
+SITE = 'https://drdorivaldojr.com.br'
+
+
+def iniciais(nome):
+    p = [x for x in re.split(r'\s+', nome) if x[:1].isalpha()]
+    return (p[0][0] + (p[-1][0] if len(p) > 1 else '')).upper()
+
+
+def stamp_svg(texto):
+    # Selo circular: texto num círculo, girando como o stamp-txt da referência.
+    return f'''<svg class="stamp-txt" viewBox="0 0 600 600" width="600" height="600" aria-hidden="true">
+              <defs><path id="stamp-circulo" d="M300,300 m-250,0 a250,250 0 1,1 500,0 a250,250 0 1,1 -500,0"/></defs>
+              <text><textPath href="#stamp-circulo" textLength="1560" lengthAdjust="spacing">{texto}</textPath></text>
+            </svg>'''
+
+
+def pagina(d):
+    wa = f"https://wa.me/{d['whats']}?text={quote(d['msg'])}"
+    btn = lambda txt='Agendar avaliação', extra='': f'''<a href="{wa}" class="btn-cta{extra}" target="_blank" rel="noopener">
+            {txt}
+          </a>'''
+    a = d['assets']  # prefixo de caminho, sempre absoluto
+    # ---------- condições ----------
+    conds = []
+    for k, c in enumerate(d['condicoes']):
+        mod = ' condition-block--dark' if c.get('dark') else (' condition-block--gray' if k % 2 else '')
+        if c.get('video'):
+            midia = f'''<div class="condition-media condition-media--video">
+        <video autoplay loop muted playsinline preload="metadata" aria-label="{c['alt']}">
+          <source src="{c['video']}" type="video/mp4">
+        </video>
+      </div>'''
+        else:
+            midia = f'''<div class="condition-media">
+        <img src="{c['img']}" loading="lazy" decoding="async" width="1200" height="900" class="condition-img" alt="{c['alt']}">
+      </div>'''
+        tag = f'\n        <span class="condition-tag">{c["tag"]}</span>' if c.get('tag') else ''
+        corpo = '\n'.join(f'        <p class="condition-body">{p}</p>' for p in c['textos'])
+        pts = '\n'.join(f'          <li>{p}</li>' for p in c['pontos'])
+        conds.append(f'''  <section class="condition-block{mod}" id="{c['id']}">
+    <div class="condition-inner">
+
+      {midia}
+
+      <div class="condition-text">{tag}
+        <h2 class="condition-title">{c['titulo']}</h2>
+{corpo}
+        <ul class="condition-points">
+{pts}
+        </ul>
+        {btn()}
+      </div>
+
+    </div>
+  </section>''')
+    # ---------- depoimentos ----------
+    reviews = []
+    for r in d['depoimentos']:
+        t = html.escape(r['texto'])
+        reviews.append(f'''            <article class="review-card">
+              <div class="rc-header">
+                <div class="rc-avatar">{iniciais(r['nome'])}</div>
+                <div class="rc-info">
+                  <strong class="rc-name">{r['nome']}</strong>
+                  <span class="rc-count">Avaliação no Google</span>
+                </div>
+              </div>
+              <div class="rc-stars" aria-label="5 estrelas">
+                <span class="rc-stars-icons" aria-hidden="true">★★★★★</span>
+                <span class="rc-rating">5,0</span>
+                {BADGE}
+              </div>
+              <p class="rc-text is-clamped">{t}</p>
+              <button class="rc-read-more" type="button" data-review-open>Ler depoimento completo</button>
+              <div class="rc-full-text" hidden>
+                <p>{html.escape(' '.join(r.get('completo', [r['texto']])))}</p>
+              </div>
+            </article>''')
+    # ---------- formação ----------
+    pos = '\n'.join(f'''        <li class="pos-card">
+          {POS_ICON}
+          <span class="pos-card-text">
+            <span class="pos-card-label">{p[0]}</span>
+            <span class="pos-card-name">{p[1]}</span>
+          </span>
+        </li>''' for p in d['formacao'])
+    # ---------- FAQ ----------
+    faqs = []
+    for k, (q, r) in enumerate(d['faq']):
+        faqs.append(f'''        <article class="faq-item{' is-open' if k == 0 else ''}">
+          <button class="faq-question" type="button" aria-expanded="{'true' if k == 0 else 'false'}">
+            <span>{q}</span>
+            {FAQ_ICON}
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-inner">
+              <p>{r}</p>
+            </div>
+          </div>
+        </article>''')
+    cards = '\n'.join(f'''        <div class="card">
+          <div class="card-icon">{CARD_ICONS[k]}</div>
+          <h3>{t}</h3>
+          <p>{p}</p>
+        </div>''' for k, (t, p) in enumerate(d['etapas']))
+    h1 = ' '.join(f'<span class="h1-l{" gradient-text" if k == len(d["h1"]) - 1 else ""}">{l}</span>' for k, l in enumerate(d['h1']))
+    faq_ld = [{"@type": "Question", "name": html.unescape(re.sub('<[^>]+>', '', q)), "acceptedAnswer": {"@type": "Answer", "text": html.unescape(re.sub('<[^>]+>', '', r))}} for q, r in d['faq'] if 'CONFIRMAR' not in r]
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "MedicalWebPage", "@id": d['url'] + "#webpage", "url": d['url'], "name": d['title'], "inLanguage": "pt-BR",
+         "about": {"@id": d['url'] + "#profissional"}, "specialty": "https://schema.org/Physiotherapy"},
+        {"@type": "Person", "@id": d['url'] + "#profissional", "name": d['nome_ld'], "honorificPrefix": d['prefixo'], "jobTitle": "Fisioterapeuta",
+         "image": SITE + a + d['foto'] + '-1000.webp', "knowsAbout": d['knows'], "sameAs": [d['instagram_url']],
+         "worksFor": {"@id": d['url'] + "#consultorio"}},
+        {"@type": ["MedicalClinic", "Physiotherapy"], "@id": d['url'] + "#consultorio", "name": d['nome_consultorio'], "url": d['url'],
+         "telephone": d['tel_ld'], "medicalSpecialty": "Physiotherapy", "priceRange": "$$",
+         "address": {"@type": "PostalAddress", "streetAddress": "Rua Margarida, 30 – Jardim das Paineiras", "addressLocality": "Chavantes", "addressRegion": "SP", "postalCode": CEP, "addressCountry": "BR"},
+         "geo": {"@type": "GeoCoordinates", "latitude": GEO[0], "longitude": GEO[1]},
+         "areaServed": [{"@type": "City", "name": c} for c in ("Chavantes", "Ourinhos", "Santa Cruz do Rio Pardo", "Ipaussu", "Bernardino de Campos")],
+         "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "08:00", "closes": "18:00"}],
+         "aggregateRating": {"@type": "AggregateRating", "ratingValue": "5.0", "reviewCount": str(len(d['depoimentos'])), "bestRating": "5"},
+         "hasMap": d['maps']},
+        {"@type": "FAQPage", "@id": d['url'] + "#duvidas", "mainEntity": faq_ld}]}
+    return f'''<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{d['title']}</title>
+  <meta name="description" content="{d['description']}">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="{d['url']}">
+  <meta name="author" content="{d['nome']}">
+  <meta name="theme-color" content="#3A0618">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="geo.region" content="BR-SP">
+  <meta name="geo.placename" content="Chavantes">
+  <meta name="geo.position" content="{GEO[0]};{GEO[1]}">
+  <meta name="ICBM" content="{GEO[0]}, {GEO[1]}">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{d['nome']}">
+  <meta property="og:title" content="{d['title']}">
+  <meta property="og:description" content="{d['og_desc']}">
+  <meta property="og:url" content="{d['url']}">
+  <meta property="og:image" content="{SITE}{a}og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{d['nome']}, fisioterapeuta em Chavantes">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{d['title']}">
+  <meta name="twitter:description" content="{d['og_desc']}">
+  <meta name="twitter:image" content="{SITE}{a}og-image.jpg">
+  <script type="application/ld+json">
+{json.dumps(ld, ensure_ascii=False, indent=2)}
+  </script>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap">
+  <link rel="preload" as="image" href="{a}{d['foto']}-recorte-1000.webp" imagesrcset="{a}{d['foto']}-recorte-600.webp 600w, {a}{d['foto']}-recorte-1000.webp 1000w, {a}{d['foto']}-recorte-1600.webp 1600w" imagesizes="(max-width: 820px) min(460px, 100vw), (max-width: 1100px) 720px, 830px" fetchpriority="high">
+  <link rel="stylesheet" href="/assets/style.css">
+  <style>
+    .logo-assinatura {{ display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }}
+    .logo-assinatura img {{ height: 46px; width: auto; }}
+    .logo-assinatura span {{ display: grid; gap: 4px; font-family: 'Playfair Display', Georgia, serif; font-size: 21px; font-weight: 600; line-height: 1; color: #FBF6EF; }}
+    .logo-assinatura small {{ font-family: 'Montserrat', Arial, sans-serif; font-size: 10.5px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #E3CB86; }}
+    .contact-brand {{ display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; }}
+    .contact-brand .logo-assinatura span {{ color: #3A0618; }}
+    .contact-brand .logo-assinatura small {{ color: #8A6A1C; }}
+    .contact-brand .contact-logo {{ height: 52px; width: auto; }}
+    .pos-grid {{ grid-template-columns: repeat(auto-fit, minmax(180px, 220px)); justify-content: center; }}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <div class="top-bar"></div>
+
+  <main id="conteudo">
+  <!-- ======================== HERO ======================== -->
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true">
+      <div class="hero-ambient"><img src="/assets/img/hero-ambiente.webp" srcset="/assets/img/hero-ambiente-900.webp 900w, /assets/img/hero-ambiente.webp 1600w" sizes="(max-width: 820px) 100vw, 64vw" alt="" width="1600" height="905"></div>
+      <div class="hero-spine"></div>
+      <div class="hero-light"></div>
+    </div>
+
+    <div class="hero-inner">
+      <header class="hero-header">
+        <a class="logo-assinatura" href="{d['home']}" aria-label="{d['nome']}, {d['assinatura']}">
+          <img src="/assets/img/simbolo-maca-equilibrio-movimento.svg" alt="" width="40" height="46">
+          <span>{d['nome']}<small>{d['assinatura']}</small></span>
+        </a>
+      </header>
+
+      <div class="hero-content">
+        <div class="hero-left">
+          <span class="hero-kicker">Fisioterapeuta em Chavantes</span>
+          <h1>
+            {h1}
+          </h1>
+
+          <p class="subtext">
+            {d['subtext']}
+          </p>
+
+          {btn('Agende sua avaliação')}
+
+          <p class="crefito">{d['nome'].upper()} &middot; <span class="nowrap">{d['registro']}</span></p>
+        </div>
+
+        <div class="hero-right">
+          <div class="stamp-wrapper" aria-hidden="true">
+            {stamp_svg(d['selo'])}
+            <img src="/assets/img/stamp-iso.svg" class="stamp-iso" width="600" height="600" alt="">
+          </div>
+          <img src="{a}{d['foto']}-recorte-1000.webp" srcset="{a}{d['foto']}-recorte-600.webp 600w, {a}{d['foto']}-recorte-1000.webp 1000w, {a}{d['foto']}-recorte-1600.webp 1600w" sizes="(max-width: 820px) min(460px, 100vw), (max-width: 1100px) 720px, 830px" class="doctor-img" width="1000" height="{d['foto_h']}" alt="{d['foto_alt']}" fetchpriority="high">
+        </div>
+      </div>
+    </div>
+
+    <!-- faixa de vidro sobre a base do hero -->
+    <div class="hero-bar glass">
+      <div class="hero-bar-inner">
+        <h2 class="hero-bar-title"><span>Volte a</span> <span>se movimentar</span> <strong>sem dor</strong></h2>
+        <p class="hero-bar-text">{d['hero_bar']}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== TRATAMENTO ======================== -->
+  <section class="treatment-block" id="tratamento">
+    <div class="treatment-inner">
+
+      <div class="treatment-header">
+        <span class="tagline">Tratamento</span>
+        <h2 class="treatment-title">Veja como você pode voltar a ter qualidade de vida</h2>
+        <p class="treatment-desc">{d['treatment_desc']}</p>
+      </div>
+
+      <div class="cards-grid">
+{cards}
+      </div>
+
+      <div class="treatment-footer">
+        <p>{d['treatment_footer']}</p>
+        {btn('Agendar avaliação', ' btn-cta--center')}
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ======================== PROBLEMAS ======================== -->
+  <section class="problems-block">
+    <div class="problems-grain"></div>
+
+    <div class="problems-inner">
+      <div class="problems-img-col">
+        <img src="{d['problems_img']}" loading="lazy" decoding="async" width="{d['problems_wh'][0]}" height="{d['problems_wh'][1]}" class="problems-img" alt="{d['problems_alt']}">
+      </div>
+
+      <h2 class="problems-headline">{d['problems_title']}</h2>
+
+      <p class="problems-body">{d['problems_body']}</p>
+    </div>
+  </section>
+
+{chr(10).join(conds)}
+
+  <!-- ======================== DEPOIMENTOS ======================== -->
+  <section class="reviews-block" id="depoimentos">
+    <div class="reviews-grain"></div>
+    <div class="reviews-inner">
+
+      <div class="reviews-header">
+        <span class="reviews-tagline">Depoimentos</span>
+        <h2 class="reviews-title"><strong>O que dizem</strong> os pacientes</h2>
+        <a class="reviews-summary" href="{d['maps']}" target="_blank" rel="noopener" aria-label="Ver as avaliações no Google">
+          <span class="stars" aria-hidden="true">★★★★★</span>
+          <span>Avaliações no Google</span>
+        </a>
+      </div>
+
+      <div class="reviews-carousel" role="region" aria-roledescription="carrossel" aria-label="Depoimentos de pacientes" tabindex="0">
+        <button class="carousel-btn carousel-btn--prev" aria-label="Anterior">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="24" r="23" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <path d="M27 16l-8 8 8 8" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <div class="carousel-viewport">
+          <div class="reviews-track">
+
+{chr(10).join(reviews)}
+
+          </div>
+        </div>
+
+        <button class="carousel-btn carousel-btn--next" aria-label="Próximo">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="24" r="23" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <path d="M21 16l8 8-8 8" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="reviews-pagination" aria-label="Navegação dos depoimentos"></div>
+
+      <div class="reviews-footer">
+        <div class="reviews-divider"></div>
+        <div class="reviews-cta-row">
+          <p class="reviews-cta-text">O próximo depoimento<br>pode ser o seu.</p>
+          {btn()}
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ======================== PERFIL ======================== -->
+  <section class="profile-block" id="sobre">
+    <div class="profile-inner">
+      <div class="profile-media">
+        <img src="{a}{d['perfil_img']}" loading="lazy" decoding="async" width="800" height="1000" alt="{d['perfil_alt']}" class="profile-image">
+      </div>
+
+      <div class="profile-content">
+        <h2 class="profile-title">{d['nome']}</h2>
+        <p class="profile-meta">{d['profile_meta']}</p>
+
+        <div class="profile-body">
+{chr(10).join(f'          <p>{p}</p>' for p in d['perfil'])}
+        </div>
+
+
+        <div class="profile-socials" aria-label="Redes sociais de {d['nome']}">
+          <a href="{d['instagram_url']}" class="profile-social-btn" target="_blank" rel="noopener" aria-label="Instagram de {d['nome']}">
+            <img src="/assets/img/ig-icon.svg" alt="" class="profile-social-icon" width="24" height="24" aria-hidden="true">
+          </a>
+
+          <a href="{wa}" class="profile-social-btn" target="_blank" rel="noopener" aria-label="WhatsApp de {d['nome']}">
+            <img src="/assets/img/wpp-icon.svg" alt="" class="profile-social-icon" width="24" height="24" aria-hidden="true">
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-pos">
+      <div class="profile-pos-head">
+        <span class="profile-pos-kicker">Formação</span>
+        <h3 class="profile-pos-title">{d['formacao_titulo']}</h3>
+      </div>
+      <ul class="pos-grid">
+{pos}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ======================== FAQ ======================== -->
+  <section class="faq-block" id="duvidas">
+    <div class="faq-inner">
+      <div class="faq-header">
+        <span class="faq-tagline">Perguntas frequentes</span>
+        <h2 class="faq-title">Ainda com dúvidas?</h2>
+        <p class="faq-subtitle">As perguntas que os pacientes mais fazem antes da primeira consulta.</p>
+      </div>
+
+      <div class="faq-list">
+
+{chr(10).join(faqs)}
+      </div>
+
+      <div class="faq-footer">
+        <div class="faq-divider"></div>
+        <div class="faq-cta-row">
+          <p class="faq-cta-text"><strong>Ficou alguma dúvida?</strong> Chame no WhatsApp e agende sua avaliação.</p>
+          {btn('Falar no WhatsApp')}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================== CONTATO ======================== -->
+  <section class="contact-block" id="contato">
+    <div class="contact-inner">
+      <div class="contact-panel">
+        <div class="contact-header">
+          <span class="contact-tagline">Onde estamos</span>
+          <h2 class="contact-title">Contato</h2>
+        </div>
+
+        <div class="contact-cards">
+          <a href="{d['maps']}" class="contact-card contact-card--featured" target="_blank" rel="noopener" aria-label="Abrir endereço no Google Maps">
+            <span class="contact-card-icon" aria-hidden="true">
+              {ICON_PIN}
+            </span>
+            <span class="contact-card-text">{ENDERECO}<br><small style="font-weight:500">Clínica Equilíbrio &amp; Movimento</small></span>
+          </a>
+
+          <a href="{wa}" class="contact-card" target="_blank" rel="noopener" aria-label="Agendar pelo WhatsApp">
+            <span class="contact-card-icon" aria-hidden="true">
+              {ICON_TEL}
+            </span>
+            <span class="contact-card-text">{d['tel']} · WhatsApp</span>
+          </a>
+
+          <a href="{d['instagram_url']}" class="contact-card" target="_blank" rel="noopener" aria-label="Abrir Instagram">
+            <span class="contact-card-icon" aria-hidden="true">
+              {ICON_IG}
+            </span>
+            <span class="contact-card-text">{d['instagram']}</span>
+          </a>
+        </div>
+
+        <p class="contact-hours"><strong>Segunda a sexta, das 8h às 18h, com hora marcada.</strong> Agende pelo WhatsApp; não é preciso encaminhamento médico.</p>
+
+        <div class="contact-brand">
+          <img src="/assets/img/logo-horizontal-fundo-claro.svg" loading="lazy" decoding="async" width="360" height="96" alt="Clínica Equilíbrio &amp; Movimento" class="contact-logo">
+        </div>
+      </div>
+
+      <div class="contact-map-wrap">
+        <iframe
+          class="contact-map"
+          title="Mapa da Clínica Equilíbrio &amp; Movimento em Chavantes"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          src="{MAPA_EMBED}">
+        </iframe>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <!-- ======================== RODAPÉ ======================== -->
+  <footer class="site-footer">
+    <div class="site-footer-grain"></div>
+    <div class="site-footer-inner">
+      <p class="site-footer-copy">© <span id="footer-year"></span> - {d['nome']}<span class="site-footer-sep"> · </span><span class="site-footer-reg">{d['registro']}.</span> <span class="site-footer-reg">Todos os direitos reservados.</span></p>
+
+      <a href="https://samuelpadua.com.br/" class="site-footer-credit" target="_blank" rel="noopener" aria-label="Design e Desenvolvimento por Samuel Pádua Web Designer">
+        <span class="site-footer-credit-text">Design e Desenvolvimento:</span>
+        <img src="/assets/img/logo-samuel.svg" loading="lazy" decoding="async" alt="Samuel Pádua Web Designer" class="site-footer-credit-logo" width="114" height="23">
+      </a>
+    </div>
+  </footer>
+
+  <!-- WhatsApp flutuante -->
+  <a href="{wa}" class="whatsapp-float" target="_blank" rel="noopener" aria-label="Agendar pelo WhatsApp">
+    <span class="wpp-badge">Agende sua avaliação</span>
+    {WPP_SVG}
+  </a>
+
+{MODAL_E_SCRIPT}</body>
+</html>
+'''
+
+
+from conteudo import DORIVALDO, GEOVANA  # noqa: E402
+
+open(os.path.join(RAIZ, 'index.html'), 'w', encoding='utf8').write(pagina(DORIVALDO))
+os.makedirs(os.path.join(RAIZ, 'geovana'), exist_ok=True)
+open(os.path.join(RAIZ, 'geovana', 'index.html'), 'w', encoding='utf8').write(pagina(GEOVANA))
+print('ok')
