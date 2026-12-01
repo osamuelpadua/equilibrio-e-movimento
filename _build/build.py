@@ -258,7 +258,7 @@ def pagina(d):
   <!-- ======================== HERO ======================== -->
   <section class="hero">
     <div class="hero-bg" aria-hidden="true">
-      <div class="hero-ambient"><img src="/assets/img/hero-ambiente-v2.webp" srcset="/assets/img/hero-ambiente-v2-900.webp 900w, /assets/img/hero-ambiente-v2.webp 1600w" sizes="(max-width: 820px) 100vw, 64vw" alt="" width="1600" height="905"></div>
+      <div class="hero-ambient"><img src="{d.get('ambiente', '/assets/img/hero-ambiente-v2')}.webp" srcset="{d.get('ambiente', '/assets/img/hero-ambiente-v2')}-900.webp 900w, {d.get('ambiente', '/assets/img/hero-ambiente-v2')}.webp 1600w" sizes="(max-width: 820px) 100vw, 64vw" alt="" width="1600" height="905"></div>
       <div class="hero-spine"></div>
       <div class="hero-light"></div>
     </div>
@@ -303,7 +303,7 @@ def pagina(d):
     <!-- faixa de vidro sobre a base do hero -->
     <div class="hero-bar glass">
       <div class="hero-bar-inner">
-        <h2 class="hero-bar-title"><span>Volte a</span> <span>se movimentar</span> <strong>sem dor</strong></h2>
+        <h2 class="hero-bar-title"><span>{d.get('faixa', ('Volte a', 'se movimentar', 'sem dor'))[0]}</span> <span>{d.get('faixa', ('Volte a', 'se movimentar', 'sem dor'))[1]}</span> <strong>{d.get('faixa', ('Volte a', 'se movimentar', 'sem dor'))[2]}</strong></h2>
         <p class="hero-bar-text">{d['hero_bar']}</p>
       </div>
     </div>

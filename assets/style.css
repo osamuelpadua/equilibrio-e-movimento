@@ -4262,3 +4262,7 @@ h1, h2, h3, .hero-bar-title, .profile-title { font-family: var(--font-display); 
 .hero-ambient img { filter: blur(4px) saturate(0.4); opacity: 0.5; }
 /* luz dourada um pouco mais quente no alto à direita */
 .hero-light::before { background: radial-gradient(closest-side, rgba(236, 200, 140, 0.26), rgba(236, 200, 140, 0.08) 55%, rgba(236, 200, 140, 0) 100%); }
+
+/* título da faixa do hero com mais espaço entre as linhas */
+.hero-bar-title { font-size: clamp(28px, 2.3vw, 35px); line-height: 1.32; }
+.hero-bar-title .dourado { font-style: normal; color: var(--cobre-claro); }
