@@ -126,7 +126,7 @@ GEOVANA = dict(
     foto_alt='Dra. Geovana Nunes, fisioterapeuta em Chavantes, de blusa preta e braços cruzados',
     hero_bar='Dor no pescoço, mandíbula travada, dentes rangendo à noite e dor de cabeça costumam andar juntos. A Dra. Geovana avalia o conjunto, <strong>explica de onde vem a sua dor</strong> e monta um plano para soltar a tensão e você voltar a dormir e acordar melhor.',
     faixa=('Menos tensão,', 'mais <em class="dourado">qualidade</em>', 'de vida'),
-    ambiente='/assets/geovana/hero-ambiente',
+    ambiente='/assets/geovana/hero-ambiente-v2',
     treatment_desc='Tudo começa com uma avaliação completa do pescoço, da mandíbula e da postura. A partir dela, o tratamento é planejado para o seu caso e ajustado conforme você evolui.',
     etapas=[
         ('Avaliação para escolha <br>do melhor tratamento', 'No primeiro momento é feita uma avaliação completa do pescoço, da mandíbula e da postura, para mapear de onde vem a dor e o que a piora.'),
