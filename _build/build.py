@@ -14,8 +14,13 @@ i_end = ref.index('</body>')
 MODAL_E_SCRIPT = ref[i_modal:i_end]
 # ícones reaproveitados
 WPP_SVG = re.search(r'<a [^>]*class="whatsapp-float".*?(<svg.*?</svg>)', ref, re.S).group(1)
-CARD_ICONS = re.findall(r'<div class="card-icon">(.*?)</div>', ref, re.S)
-CARD_ICONS = [c.replace('#C6EE52', '#D4B05A').replace('#EEEDE6', '#E3CBB4') for c in CARD_ICONS]
+# Ícones próprios dos 3 cards (traço dourado): avaliação, tratamento, retorno ao movimento.
+_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="#9A7B22" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{}</svg>'
+CARD_ICONS = [_ICO.format(p) for p in (
+    '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
+    '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
+    '<circle cx="12" cy="4.5" r="1.6"/><path d="m9 21 3-7 3 7"/><path d="m5.5 8.5 6.5 2 6.5-2"/><path d="M12 10.5V14"/>',
+)]
 BADGE = '<span class="rc-badge" aria-hidden="true"><svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
 FAQ_ICON = '''<span class="faq-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -117,6 +122,17 @@ def pagina(d):
             <span class="pos-card-name">{p[1]}</span>
           </span>
         </li>''' for p in d['formacao'])
+    # bloco de formação só aparece se houver itens
+    formacao_html = f'''
+    <div class="profile-pos">
+      <div class="profile-pos-head">
+        <span class="profile-pos-kicker">Formação</span>
+        <h3 class="profile-pos-title">{d.get('formacao_titulo', 'Formação e cursos')}</h3>
+      </div>
+      <ul class="pos-grid">
+{pos}
+      </ul>
+    </div>''' if d['formacao'] else ''
     # ---------- FAQ ----------
     faqs = []
     for k, (q, r) in enumerate(d['faq']):
@@ -196,6 +212,22 @@ def pagina(d):
   <link rel="preload" as="image" href="{a}{d['foto']}-recorte-1000.webp" imagesrcset="{a}{d['foto']}-recorte-600.webp 600w, {a}{d['foto']}-recorte-1000.webp 1000w, {a}{d['foto']}-recorte-1600.webp 1600w" imagesizes="(max-width: 820px) min(460px, 100vw), (max-width: 1100px) 720px, 830px" fetchpriority="high">
   <link rel="stylesheet" href="/assets/style.css">
   <style>
+    .logo-clinica {{ display: inline-block; line-height: 0; }}
+    .logo-clinica img {{ height: 72px; width: auto; }}
+    @media (max-width: 820px) {{ .logo-clinica img {{ height: 58px; }} }}
+    /* etiqueta de vidro sobre a foto: nome + profissão e registro */
+    .foto-etiqueta {{ position: absolute; z-index: 3; right: -40%; bottom: 17%; margin: 0; display: inline-flex; align-items: center; gap: 14px;
+      padding: 15px 32px 15px 20px; border-left: 3px solid #D4B05A; white-space: nowrap; color: #EADCCB;
+      background: rgba(42, 4, 17, .62); -webkit-backdrop-filter: blur(22px) saturate(80%); backdrop-filter: blur(22px) saturate(80%);
+      box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .5); animation: entrance 1s var(--ease-out) .5s backwards; }}
+    .foto-etiqueta .et-ponto {{ position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #D4B05A; box-shadow: 0 0 0 4px rgba(212, 176, 90, .2); }}
+    .foto-etiqueta .et-ponto::after {{ content: ""; position: absolute; inset: 0; border-radius: 50%; background: #D4B05A; animation: et-pulso 2.8s cubic-bezier(.22, .61, .36, 1) infinite; }}
+    @keyframes et-pulso {{ 0% {{ transform: scale(1); opacity: .55; }} 70%, 100% {{ transform: scale(3.4); opacity: 0; }} }}
+    .foto-etiqueta .et-texto {{ display: flex; flex-direction: column; gap: 6px; }}
+    .foto-etiqueta strong {{ font-family: 'Playfair Display', Georgia, serif; font-size: 17px; font-weight: 600; line-height: 1.35; color: #FBF6EF; }}
+    .foto-etiqueta small {{ font-family: 'Montserrat', Arial, sans-serif; font-size: 10.5px; font-weight: 600; line-height: 1.5; letter-spacing: .16em; text-transform: uppercase; color: #E3CB86; }}
+    @media (prefers-reduced-motion: reduce) {{ .foto-etiqueta, .foto-etiqueta .et-ponto::after {{ animation: none; }} }}
+    @media (max-width: 1100px) {{ .foto-etiqueta {{ display: none; }} }}
     .logo-assinatura {{ display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }}
     .logo-assinatura img {{ height: 46px; width: auto; }}
     .logo-assinatura span {{ display: grid; gap: 4px; font-family: 'Playfair Display', Georgia, serif; font-size: 21px; font-weight: 600; line-height: 1; color: #FBF6EF; }}
@@ -223,15 +255,14 @@ def pagina(d):
 
     <div class="hero-inner">
       <header class="hero-header">
-        <a class="logo-assinatura" href="{d['home']}" aria-label="{d['nome']}, {d['assinatura']}">
-          <img src="/assets/img/simbolo-maca-equilibrio-movimento.svg" alt="" width="40" height="46">
-          <span>{d['nome']}<small>{d['assinatura']}</small></span>
+        <a class="logo-clinica" href="{d['home']}" aria-label="Clínica Equilíbrio &amp; Movimento, {d['nome']}">
+          <img src="/assets/img/logo-horizontal-fundo-escuro.svg" alt="Clínica Equilíbrio &amp; Movimento" width="1021" height="272">
         </a>
       </header>
 
       <div class="hero-content">
         <div class="hero-left">
-          <span class="hero-kicker">Fisioterapeuta em Chavantes</span>
+          <span class="hero-kicker">{d['kicker']}</span>
           <h1>
             {h1}
           </h1>
@@ -250,6 +281,7 @@ def pagina(d):
             {stamp_svg(d['selo'])}
             <img src="/assets/img/stamp-iso.svg" class="stamp-iso" width="600" height="600" alt="">
           </div>
+          <p class="foto-etiqueta"><span class="et-ponto" aria-hidden="true"></span><span class="et-texto"><strong>{d['nome']}</strong><small>{d['etiqueta']}</small></span></p>
           <img src="{a}{d['foto']}-recorte-1000.webp" srcset="{a}{d['foto']}-recorte-600.webp 600w, {a}{d['foto']}-recorte-1000.webp 1000w, {a}{d['foto']}-recorte-1600.webp 1600w" sizes="(max-width: 820px) min(460px, 100vw), (max-width: 1100px) 720px, 830px" class="doctor-img" width="1000" height="{d['foto_h']}" alt="{d['foto_alt']}" fetchpriority="high">
         </div>
       </div>
@@ -346,7 +378,7 @@ def pagina(d):
       <div class="reviews-footer">
         <div class="reviews-divider"></div>
         <div class="reviews-cta-row">
-          <p class="reviews-cta-text">O próximo depoimento<br>pode ser o seu.</p>
+          <p class="reviews-cta-text">Se identificou com<br>algum desses relatos?</p>
           {btn()}
         </div>
       </div>
@@ -381,16 +413,7 @@ def pagina(d):
         </div>
       </div>
     </div>
-
-    <div class="profile-pos">
-      <div class="profile-pos-head">
-        <span class="profile-pos-kicker">Formação</span>
-        <h3 class="profile-pos-title">{d['formacao_titulo']}</h3>
-      </div>
-      <ul class="pos-grid">
-{pos}
-      </ul>
-    </div>
+{formacao_html}
   </section>
 
   <!-- ======================== FAQ ======================== -->
