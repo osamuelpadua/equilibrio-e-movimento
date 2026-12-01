@@ -83,7 +83,7 @@ DORIVALDO = dict(
         dict(nome='Efigenia Gama', texto='Desde a primeira consulta, fui muito bem atendida. Hoje tenho muito mais autonomia para realizar minhas atividades e consigo me movimentar melhor. Um fisioterapeuta extremamente atencioso, que acompanha de perto a evolução dos pacientes.'),
     ],
     perfil_img='dr-dorivaldo-perfil.webp', perfil_alt='Dr. Dorivaldo Júnior no consultório, de camisa bordô, ao lado de um modelo de coluna vertebral',
-    profile_meta='FISIOTERAPEUTA &middot; CREFITO 999 999',
+    profile_meta='<span class="nowrap">FISIOTERAPEUTA</span><span class="sep-meta"> &middot; </span><span class="nowrap">CREFITO 999 999</span>',
     perfil=[
         '<strong>O Dr. Dorivaldo Júnior é fisioterapeuta em Chavantes, com foco no tratamento de coluna, hérnia de disco e nervo ciático.</strong> Já são mais de 500 pacientes atendidos na cidade e na região.',
         'Na Clínica Equilíbrio &amp; Movimento, atende quem chega com dor lombar, dor cervical, hérnia de disco e dor no nervo ciático, além de dores nos tendões, como no cotovelo, no ombro e no joelho. Muitos pacientes chegam depois de meses tomando remédio ou com medo de precisar de cirurgia.',
@@ -176,7 +176,7 @@ GEOVANA = dict(
         dict(nome='Maria Eduarda', texto='Pessoa maravilhosa, super gentil. Lugar excelente.'),
     ],
     perfil_img='dra-geovana-perfil.webp', perfil_alt='Dra. Geovana Nunes sorrindo no consultório, de blusa bordô',
-    profile_meta='FISIOTERAPEUTA &middot; CREFITO 999 999',
+    profile_meta='<span class="nowrap">FISIOTERAPEUTA</span><span class="sep-meta"> &middot; </span><span class="nowrap">CREFITO 999 999</span>',
     perfil=[
         '<strong>A Dra. Geovana Nunes é fisioterapeuta com foco no tratamento da dor no pescoço, da mandíbula (ATM) e da dor de cabeça tensional.</strong> Atende na Clínica Equilíbrio &amp; Movimento, em Chavantes, e também cuida de dores ortopédicas, como ombro e joelho, e de dores crônicas.',
         'Muitos pacientes chegam com o pescoço travado, a mandíbula cansada de tanto apertar os dentes e crises de dor de cabeça que não passam só com remédio. Esses problemas costumam estar ligados, e por isso o tratamento olha para o conjunto.',

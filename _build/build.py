@@ -284,7 +284,7 @@ def pagina(d):
 
           {btn('Agende sua avaliação')}
 
-          <p class="crefito">{d['nome'].upper()} &middot; <span class="nowrap">{d['registro']}</span></p>
+          <p class="crefito"><span class="nowrap">{d['nome'].upper()}</span><span class="sep-meta"> &middot; </span><span class="nowrap">{d['registro']}</span></p>
         </div>
 
         <div class="hero-right">
