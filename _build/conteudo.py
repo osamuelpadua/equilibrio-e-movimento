@@ -8,7 +8,7 @@ ETAPAS_DORI = [
 ]
 
 DORIVALDO = dict(
-    url='https://drdorivaldojr.com.br/', home='/', assets='/assets/dorivaldo/',
+    url='https://drdorivaldojr.com.br/', home='#', assets='/assets/dorivaldo/',
     nome='Dr. Dorivaldo Júnior', nome_ld='Dorivaldo Júnior', prefixo='Dr.',
     nome_consultorio='Dr. Dorivaldo Júnior – Fisioterapia | Clínica Equilíbrio & Movimento',
     assinatura='Tratamento da coluna',
@@ -104,7 +104,7 @@ DORIVALDO = dict(
 )
 
 GEOVANA = dict(
-    url='https://drdorivaldojr.com.br/geovana', home='/geovana', assets='/assets/geovana/',
+    url='https://drdorivaldojr.com.br/geovana', home='#', assets='/assets/geovana/',
     nome='Dra. Geovana Nunes', nome_ld='Geovana Nunes', prefixo='Dra.',
     nome_consultorio='Dra. Geovana Nunes – Fisioterapia | Clínica Equilíbrio & Movimento',
     assinatura='Pescoço, ATM e ortopedia',

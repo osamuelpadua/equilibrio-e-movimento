@@ -1,7 +1,8 @@
 # Gera index.html (Dr. Dorivaldo) e geovana/index.html (Dra. Geovana)
 # a partir da estrutura da LP do Dr. Augusto (jose-augusto/index.html).
 # Uso: python _build/build.py
-import os, re, html, json
+import os
+import re, html, json
 from urllib.parse import quote
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -531,7 +532,15 @@ def pagina(d):
 
 from conteudo import DORIVALDO, GEOVANA  # noqa: E402
 
-open(os.path.join(RAIZ, 'index.html'), 'w', encoding='utf8').write(pagina(DORIVALDO))
+
+def relativo(pag, prefixo):
+    """Troca caminhos da raiz do site (/assets/..., /favicon...) por caminhos
+    relativos, para a página funcionar na raiz de um domínio (Vercel) e numa
+    subpasta (GitHub Pages: /equilibrio-e-movimento/). URLs com // ficam como estão."""
+    return re.sub(r'''(?<=["'(, ])/(?=(?:assets|favicon|apple-touch-icon|icon-512)[/.])''', prefixo, pag)
+
+
+open(os.path.join(RAIZ, 'index.html'), 'w', encoding='utf8').write(relativo(pagina(DORIVALDO), ''))
 os.makedirs(os.path.join(RAIZ, 'geovana'), exist_ok=True)
-open(os.path.join(RAIZ, 'geovana', 'index.html'), 'w', encoding='utf8').write(pagina(GEOVANA))
+open(os.path.join(RAIZ, 'geovana', 'index.html'), 'w', encoding='utf8').write(relativo(pagina(GEOVANA), '../'))
 print('ok')
