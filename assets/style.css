@@ -4247,3 +4247,18 @@ h1, h2, h3, .hero-bar-title, .profile-title { font-family: var(--font-display); 
 .logo { height: 46px; }
 .confirmar { background: #FFF1B8; color: #5A4300; border-radius: 4px; padding: 0 4px; font-weight: 600; }
 .stamp-txt text { font-family: 'Montserrat', Arial, sans-serif; font-weight: 600; letter-spacing: 3.2px; fill: #FBF6EF; font-size: 40px; }
+
+/* =====================================================================
+   TESTE (dez/2026): fundo do hero menos vermelho, em degradê de bordô
+   para dourado-bege, puxando os tons pastéis do Instagram.
+   A versão anterior (bordô) está no git, na tag "hero-bordo".
+   Para voltar, apague este bloco.
+   ===================================================================== */
+.hero-bg {
+  background: linear-gradient(105deg, #2A0712 0%, #3D0F1E 36%, #6E4430 55%, #9C7646 72%, #B38D58 100%);
+}
+/* a foto da clínica perde o vermelho da parede e herda as cores do degradê */
+.hero-ambient { mix-blend-mode: luminosity; }
+.hero-ambient img { filter: blur(4px) saturate(0.4); opacity: 0.5; }
+/* luz dourada um pouco mais quente no alto à direita */
+.hero-light::before { background: radial-gradient(closest-side, rgba(236, 200, 140, 0.26), rgba(236, 200, 140, 0.08) 55%, rgba(236, 200, 140, 0) 100%); }

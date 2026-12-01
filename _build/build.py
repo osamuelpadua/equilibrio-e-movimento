@@ -216,9 +216,9 @@ def pagina(d):
     .logo-clinica img {{ height: 72px; width: auto; }}
     @media (max-width: 820px) {{ .logo-clinica img {{ height: 58px; }} }}
     /* etiqueta de vidro sobre a foto: nome + profissão e registro */
-    .foto-etiqueta {{ position: absolute; z-index: 3; right: -40%; bottom: 17%; margin: 0; display: inline-flex; align-items: center; gap: 14px;
+    .foto-etiqueta {{ position: absolute; z-index: 3; right: -40%; bottom: 174px; margin: 0; display: inline-flex; align-items: center; gap: 14px;
       padding: 15px 32px 15px 20px; border-left: 3px solid #D4B05A; white-space: nowrap; color: #EADCCB;
-      background: rgba(42, 4, 17, .62); -webkit-backdrop-filter: blur(22px) saturate(80%); backdrop-filter: blur(22px) saturate(80%);
+      background: rgba(40, 26, 22, .46); -webkit-backdrop-filter: blur(22px) saturate(55%); backdrop-filter: blur(22px) saturate(55%);
       box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .5); animation: entrance 1s var(--ease-out) .5s backwards; }}
     .foto-etiqueta .et-ponto {{ position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: #D4B05A; box-shadow: 0 0 0 4px rgba(212, 176, 90, .2); }}
     .foto-etiqueta .et-ponto::after {{ content: ""; position: absolute; inset: 0; border-radius: 50%; background: #D4B05A; animation: et-pulso 2.8s cubic-bezier(.22, .61, .36, 1) infinite; }}
@@ -228,6 +228,16 @@ def pagina(d):
     .foto-etiqueta small {{ font-family: 'Montserrat', Arial, sans-serif; font-size: 10.5px; font-weight: 600; line-height: 1.5; letter-spacing: .16em; text-transform: uppercase; color: #E3CB86; }}
     @media (prefers-reduced-motion: reduce) {{ .foto-etiqueta, .foto-etiqueta .et-ponto::after {{ animation: none; }} }}
     @media (max-width: 1100px) {{ .foto-etiqueta {{ display: none; }} }}
+    /* ambientação da foto: cores um pouco mais quentes + luz dourada lateral vinda da direita.
+       A .doctor-luz é a mesma foto, virada em silhueta dourada, mostrada só no lado direito. */
+    .hero .doctor-img {{ filter: sepia(.1) saturate(1.04) drop-shadow(0 30px 60px rgba(20, 6, 8, .45)) drop-shadow(26px -10px 46px rgba(214, 170, 96, .28)); }}
+    /* camadas de luz recortadas no formato da foto (mask = o próprio recorte) */
+    .hero .doctor-luz, .hero .doctor-sombra, .hero .doctor-brilho {{ width: auto; z-index: 2; pointer-events: none; filter: none;
+      -webkit-mask: var(--recorte) center / 100% 100% no-repeat; mask: var(--recorte) center / 100% 100% no-repeat; }}
+    .hero .doctor-luz {{ mix-blend-mode: multiply; opacity: .55; background: linear-gradient(to left, rgba(214, 160, 80, .9) 0%, rgba(214, 160, 80, .35) 35%, rgba(214, 160, 80, 0) 65%); }}
+    .hero .doctor-sombra {{ mix-blend-mode: multiply; opacity: .45; background: linear-gradient(to right, rgba(60, 14, 24, .9) 0%, rgba(60, 14, 24, .3) 30%, rgba(60, 14, 24, 0) 55%); }}
+    .hero .doctor-brilho {{ mix-blend-mode: screen; opacity: .5; background: linear-gradient(to left, rgba(255, 226, 170, .9) 0%, rgba(255, 226, 170, 0) 18%); }}
+    @media (max-width: 820px) {{ .hero .doctor-luz, .hero .doctor-sombra, .hero .doctor-brilho {{ display: none; }} }}
     .logo-assinatura {{ display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }}
     .logo-assinatura img {{ height: 46px; width: auto; }}
     .logo-assinatura span {{ display: grid; gap: 4px; font-family: 'Playfair Display', Georgia, serif; font-size: 21px; font-weight: 600; line-height: 1; color: #FBF6EF; }}
@@ -248,7 +258,7 @@ def pagina(d):
   <!-- ======================== HERO ======================== -->
   <section class="hero">
     <div class="hero-bg" aria-hidden="true">
-      <div class="hero-ambient"><img src="/assets/img/hero-ambiente.webp" srcset="/assets/img/hero-ambiente-900.webp 900w, /assets/img/hero-ambiente.webp 1600w" sizes="(max-width: 820px) 100vw, 64vw" alt="" width="1600" height="905"></div>
+      <div class="hero-ambient"><img src="/assets/img/hero-ambiente-v2.webp" srcset="/assets/img/hero-ambiente-v2-900.webp 900w, /assets/img/hero-ambiente-v2.webp 1600w" sizes="(max-width: 820px) 100vw, 64vw" alt="" width="1600" height="905"></div>
       <div class="hero-spine"></div>
       <div class="hero-light"></div>
     </div>
@@ -281,8 +291,11 @@ def pagina(d):
             {stamp_svg(d['selo'])}
             <img src="/assets/img/stamp-iso.svg" class="stamp-iso" width="600" height="600" alt="">
           </div>
-          <p class="foto-etiqueta"><span class="et-ponto" aria-hidden="true"></span><span class="et-texto"><strong>{d['nome']}</strong><small>{d['etiqueta']}</small></span></p>
+          <p class="foto-etiqueta" style="bottom: {d.get('etiqueta_bottom', 174)}px"><span class="et-ponto" aria-hidden="true"></span><span class="et-texto"><strong>{d['nome']}</strong><small>{d['etiqueta']}</small></span></p>
           <img src="{a}{d['foto']}-recorte-1000.webp" srcset="{a}{d['foto']}-recorte-600.webp 600w, {a}{d['foto']}-recorte-1000.webp 1000w, {a}{d['foto']}-recorte-1600.webp 1600w" sizes="(max-width: 820px) min(460px, 100vw), (max-width: 1100px) 720px, 830px" class="doctor-img" width="1000" height="{d['foto_h']}" alt="{d['foto_alt']}" fetchpriority="high">
+          <div class="doctor-img doctor-luz" aria-hidden="true" style="--recorte: url({a}{d['foto']}-recorte-1000.webp); aspect-ratio: 1000 / {d['foto_h']}"></div>
+          <div class="doctor-img doctor-sombra" aria-hidden="true" style="--recorte: url({a}{d['foto']}-recorte-1000.webp); aspect-ratio: 1000 / {d['foto_h']}"></div>
+          <div class="doctor-img doctor-brilho" aria-hidden="true" style="--recorte: url({a}{d['foto']}-recorte-1000.webp); aspect-ratio: 1000 / {d['foto_h']}"></div>
         </div>
       </div>
     </div>

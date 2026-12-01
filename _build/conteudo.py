@@ -119,6 +119,7 @@ GEOVANA = dict(
     registro='CREFITO 999 999',
     selo='FISIOTERAPIA · PESCOÇO, ATM E ORTOPEDIA · ALÍVIO DA DOR ·',
     kicker='ATM · Pescoço · Dor de cabeça',
+    etiqueta_bottom=160,  # alinha a etiqueta da foto com o botão (texto do hero é mais longo)
     etiqueta='Fisioterapeuta &middot; CREFITO 999 999',
     h1=['Fisioterapia para', 'pescoço, ATM e', 'dor de cabeça'],
     subtext='Fisioterapeuta em Chavantes, pertinho de Ourinhos, para quem sofre com pescoço travado, dor no trapézio, bruxismo e dor na mandíbula. Avaliação detalhada para tratar a causa, que muitas vezes começa no pescoço.',
