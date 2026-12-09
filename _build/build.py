@@ -53,9 +53,119 @@ def stamp_svg(texto):
             </svg>'''
 
 
+def questionario(d):
+    """Perguntas de qualificação que aparecem antes de abrir o WhatsApp.
+    O script intercepta qualquer link para wa.me na página (botões, ícone flutuante,
+    contato) e só libera o WhatsApp para quem pode vir presencialmente e seguir particular.
+    Sem JavaScript, os links continuam indo direto para o WhatsApp."""
+    q = d['quali']
+    return f'''  <!-- Perguntas de qualificação antes do WhatsApp -->
+  <div class="quali" id="quali" hidden role="dialog" aria-modal="true" aria-labelledby="quali-t1">
+    <div class="quali__backdrop" data-quali-fechar></div>
+    <div class="quali__painel" tabindex="-1">
+      <button class="quali__fechar" type="button" data-quali-fechar aria-label="Fechar">&times;</button>
+      <p class="quali__passo">Antes de agendar <span data-quali-n>· 1 de 2</span></p>
+      <div class="quali__barra" aria-hidden="true"><span></span></div>
+
+      <div data-etapa="1">
+        <h3 class="quali__titulo" id="quali-t1">O tratamento é presencial em <span class="nowrap">Chavantes-SP</span>. Você consegue comparecer?</h3>
+        <div class="quali__opcoes">
+          <button class="quali__opcao" type="button" data-ir="2" data-resp="mora-em-chavantes"><span>Sim, moro em <span class="nowrap">Chavantes-SP</span></span></button>
+          <button class="quali__opcao" type="button" data-ir="2" data-resp="vem-de-outra-cidade"><span>Sim, venho de outra cidade</span></button>
+          <button class="quali__opcao" type="button" data-ir="fora" data-resp="nao-pode-presencial"><span>Não consigo ir presencialmente</span></button>
+        </div>
+      </div>
+
+      <div data-etapa="2" hidden>
+        <h3 class="quali__titulo" id="quali-t2">O atendimento é particular</h3>
+        <p class="quali__texto">{q['particular']}</p>
+        <div class="quali__opcoes">
+          <a class="quali__opcao quali__opcao--whats" href="#" target="_blank" rel="noopener" data-quali-whats data-resp="segue-particular"><span>Sim, consigo seguir particular</span></a>
+          <button class="quali__opcao" type="button" data-ir="particular" data-resp="nao-pode-particular"><span>Hoje não consigo pagar particular</span></button>
+        </div>
+        <button class="quali__voltar" type="button" data-ir="1">Voltar</button>
+      </div>
+
+      <div data-etapa="fora" hidden>
+        <h3 class="quali__titulo" id="quali-tfora">Obrigado pela sinceridade</h3>
+        <p class="quali__texto">Nosso tratamento é presencial, em <span class="nowrap">Chavantes-SP</span>. Como você não consegue comparecer, talvez a gente não seja o ideal para o seu caso agora.</p>
+        <button class="quali__voltar" type="button" data-ir="1">Voltar</button>
+      </div>
+
+      <div data-etapa="particular" hidden>
+        <h3 class="quali__titulo" id="quali-tparticular">Tudo bem</h3>
+        <p class="quali__texto">Como o atendimento é particular, talvez a gente não seja o ideal para o seu momento agora.</p>
+        <button class="quali__voltar" type="button" data-ir="2">Voltar</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    /* Perguntas de qualificação: abrem no lugar do WhatsApp e só liberam o link no fim */
+    (function () {{
+      var modal = document.getElementById('quali');
+      if (!modal) return;
+      var painel = modal.querySelector('.quali__painel');
+      var barra = modal.querySelector('.quali__barra span');
+      var passo = modal.querySelector('[data-quali-n]');
+      var whats = modal.querySelector('[data-quali-whats]');
+      var ultimoFoco = null;
+
+      function registrar(resp) {{
+        if (window.dataLayer && resp) window.dataLayer.push({{ event: 'qualificacao', resposta: resp }});
+      }}
+      function etapa(nome) {{
+        Array.prototype.forEach.call(modal.querySelectorAll('[data-etapa]'), function (el) {{
+          el.hidden = el.getAttribute('data-etapa') !== nome;
+        }});
+        modal.setAttribute('aria-labelledby', 'quali-t' + nome);
+        passo.textContent = nome === '1' ? '· 1 de 2' : nome === '2' ? '· 2 de 2' : '';
+        barra.style.width = nome === '1' ? '50%' : '100%';
+        var alvo = modal.querySelector('[data-etapa="' + nome + '"] .quali__opcao, [data-etapa="' + nome + '"] .quali__voltar');
+        if (alvo) alvo.focus();
+      }}
+      function abrir(link) {{
+        ultimoFoco = link;
+        whats.href = link.href;
+        modal.hidden = false;
+        document.documentElement.style.overflow = 'hidden';
+        etapa('1');
+      }}
+      function fechar() {{
+        modal.hidden = true;
+        document.documentElement.style.overflow = '';
+        if (ultimoFoco) ultimoFoco.focus();
+      }}
+
+      document.addEventListener('click', function (e) {{
+        var link = e.target.closest('a[href^="https://wa.me/"]');
+        if (!link || modal.contains(link)) return;
+        e.preventDefault();
+        abrir(link);
+      }});
+      modal.addEventListener('click', function (e) {{
+        var alvo = e.target.closest('[data-ir], [data-quali-whats], [data-quali-fechar]');
+        if (!alvo) return;
+        registrar(alvo.getAttribute('data-resp'));
+        if (alvo.hasAttribute('data-quali-whats')) {{ setTimeout(fechar, 0); return; }}
+        if (alvo.hasAttribute('data-quali-fechar')) {{ fechar(); return; }}
+        etapa(alvo.getAttribute('data-ir'));
+      }});
+      modal.addEventListener('keydown', function (e) {{
+        if (e.key === 'Escape') {{ fechar(); return; }}
+        if (e.key !== 'Tab') return;
+        var focaveis = Array.prototype.filter.call(painel.querySelectorAll('a[href], button'), function (el) {{ return el.offsetParent !== null; }});
+        if (!focaveis.length) return;
+        var primeiro = focaveis[0], ultimo = focaveis[focaveis.length - 1];
+        if (e.shiftKey && document.activeElement === primeiro) {{ e.preventDefault(); ultimo.focus(); }}
+        else if (!e.shiftKey && document.activeElement === ultimo) {{ e.preventDefault(); primeiro.focus(); }}
+      }});
+    }})();
+  </script>'''
+
+
 def pagina(d):
     wa = f"https://wa.me/{d['whats']}?text={quote(d['msg'])}"
-    btn = lambda txt='Agendar avaliação', extra='': f'''<a href="{wa}" class="btn-cta{extra}" target="_blank" rel="noopener">
+    btn = lambda txt='Agendar consulta', extra='': f'''<a href="{wa}" class="btn-cta{extra}" target="_blank" rel="noopener">
             {txt}
           </a>'''
     a = d['assets']  # prefixo de caminho, sempre absoluto
@@ -92,6 +202,31 @@ def pagina(d):
 
     </div>
   </section>''')
+    # ---------- recursos (bloco escuro com os recursos usados no tratamento) ----------
+    recursos_html = ''
+    if d.get('recursos'):
+        r = d['recursos']
+        itens = '\n'.join(f'''        <li class="recurso">
+          <span class="recurso-num">{k + 1:02d}</span>
+          <h3>{t}</h3>
+          <p>{p}</p>
+        </li>''' for k, (t, p) in enumerate(r['itens']))
+        recursos_html = f'''  <section class="recursos-block" id="recursos">
+    <div class="recursos-inner">
+      <div class="recursos-header">
+        <span class="condition-tag">{r['tag']}</span>
+        <h2 class="recursos-title">{r['titulo']}</h2>
+        <p class="recursos-intro">{r['intro']}</p>
+      </div>
+      <ul class="recursos-grid">
+{itens}
+      </ul>
+      <div class="recursos-footer">
+        <p>{r['rodape']}</p>
+        {btn()}
+      </div>
+    </div>
+  </section>'''
     # ---------- depoimentos ----------
     reviews = []
     for r in d['depoimentos']:
@@ -211,7 +346,7 @@ def pagina(d):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap">
   <link rel="preload" as="image" href="{a}{d['foto']}-recorte-1000.webp" imagesrcset="{a}{d['foto']}-recorte-600.webp 600w, {a}{d['foto']}-recorte-1000.webp 1000w, {a}{d['foto']}-recorte-1600.webp 1600w" imagesizes="(max-width: 820px) min(460px, 100vw), (max-width: 1100px) 720px, 830px" fetchpriority="high">
-  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="{a}style.css">
   <style>
     .logo-clinica {{ display: inline-block; line-height: 0; }}
     .logo-clinica img {{ height: 72px; width: auto; }}
@@ -282,7 +417,7 @@ def pagina(d):
             {d['subtext']}
           </p>
 
-          {btn('Agende sua avaliação')}
+          {btn('Agende sua consulta')}
 
           <p class="crefito"><span class="nowrap">{d['nome'].upper()}</span><span class="sep-meta"> &middot; </span><span class="nowrap">{d['registro']}</span></p>
         </div>
@@ -316,7 +451,7 @@ def pagina(d):
 
       <div class="treatment-header">
         <span class="tagline">Tratamento</span>
-        <h2 class="treatment-title">Veja como você pode voltar a ter qualidade de vida</h2>
+        <h2 class="treatment-title">{d.get('treatment_title', 'Veja como você pode voltar a ter qualidade de vida')}</h2>
         <p class="treatment-desc">{d['treatment_desc']}</p>
       </div>
 
@@ -326,7 +461,7 @@ def pagina(d):
 
       <div class="treatment-footer">
         <p>{d['treatment_footer']}</p>
-        {btn('Agendar avaliação', ' btn-cta--center')}
+        {btn('Agendar consulta', ' btn-cta--center')}
       </div>
 
     </div>
@@ -348,6 +483,7 @@ def pagina(d):
   </section>
 
 {chr(10).join(conds)}
+{recursos_html}
 
   <!-- ======================== DEPOIMENTOS ======================== -->
   <section class="reviews-block" id="depoimentos">
@@ -447,7 +583,7 @@ def pagina(d):
       <div class="faq-footer">
         <div class="faq-divider"></div>
         <div class="faq-cta-row">
-          <p class="faq-cta-text"><strong>Ficou alguma dúvida?</strong> Chame no WhatsApp e agende sua avaliação.</p>
+          <p class="faq-cta-text"><strong>Ficou alguma dúvida?</strong> Chame no WhatsApp e agende sua consulta.</p>
           {btn('Falar no WhatsApp')}
         </div>
       </div>
@@ -521,15 +657,18 @@ def pagina(d):
 
   <!-- WhatsApp flutuante -->
   <a href="{wa}" class="whatsapp-float" target="_blank" rel="noopener" aria-label="Agendar pelo WhatsApp">
-    <span class="wpp-badge">Agende sua avaliação</span>
+    <span class="wpp-badge">Agende sua consulta</span>
     {WPP_SVG}
   </a>
 
+{questionario(d)}
 {MODAL_E_SCRIPT}</body>
 </html>
 '''
 
 
+import sys  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from conteudo import DORIVALDO, GEOVANA  # noqa: E402
 
 
@@ -540,7 +679,16 @@ def relativo(pag, prefixo):
     return re.sub(r'''(?<=["'(, ])/(?=(?:assets|favicon|apple-touch-icon|icon-512)[/.])''', prefixo, pag)
 
 
-open(os.path.join(RAIZ, 'index.html'), 'w', encoding='utf8').write(relativo(pagina(DORIVALDO), ''))
+import temas  # noqa: E402
+
+# CSS de cada profissional: a base (assets/style.css) com a paleta pessoal aplicada.
+# Edite sempre a base; os arquivos assets/<pessoa>/style.css são gerados.
+base_css = open(os.path.join(RAIZ, 'assets', 'style.css'), encoding='utf8').read()
+for d, mapa in ((DORIVALDO, temas.DORIVALDO), (GEOVANA, temas.GEOVANA)):
+    destino = os.path.join(RAIZ, d['assets'].strip('/').replace('/', os.sep), 'style.css')
+    open(destino, 'w', encoding='utf8').write('/* GERADO por _build/build.py a partir de assets/style.css. Não edite. */\n' + temas.tematizar(base_css, mapa))
+
+open(os.path.join(RAIZ, 'index.html'), 'w', encoding='utf8').write(relativo(temas.tematizar(pagina(DORIVALDO), temas.DORIVALDO), ''))
 os.makedirs(os.path.join(RAIZ, 'geovana'), exist_ok=True)
-open(os.path.join(RAIZ, 'geovana', 'index.html'), 'w', encoding='utf8').write(relativo(pagina(GEOVANA), '../'))
+open(os.path.join(RAIZ, 'geovana', 'index.html'), 'w', encoding='utf8').write(relativo(temas.tematizar(pagina(GEOVANA), temas.GEOVANA), '../'))
 print('ok')

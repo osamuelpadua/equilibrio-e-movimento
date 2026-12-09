@@ -4280,3 +4280,60 @@ h1, h2, h3, .hero-bar-title, .profile-title { font-family: var(--font-display); 
     mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 200px), transparent calc(100% - 135px));
   }
 }
+
+/* ===== RECURSOS DO TRATAMENTO (bloco escuro com 6 itens) ===== */
+.recursos-block { background: var(--grad-profundidade); padding: 96px 0; color: var(--areia); }
+.recursos-inner { max-width: 1200px; margin: 0 auto; padding: 0 48px; }
+.recursos-header { max-width: 720px; margin: 0 auto 48px; text-align: center; }
+.recursos-header .condition-tag { color: var(--cobre-claro); margin-bottom: 14px; }
+.recursos-title { font-family: var(--font-display); font-size: clamp(30px, 3.6vw, 42px); font-weight: 600; line-height: 1.2; color: #FFFFFF; }
+.recursos-title em { font-style: italic; color: var(--cobre-claro); }
+.recursos-intro { margin-top: 18px; font-size: 17px; line-height: 1.7; color: rgba(251, 246, 239, 0.86); }
+.recursos-grid { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.recurso { padding: 28px 26px; border-radius: 16px; background: rgba(251, 246, 239, 0.06); border: 1px solid rgba(251, 246, 239, 0.12); }
+.recurso-num { display: block; font-family: var(--font-display); font-size: 15px; font-weight: 600; letter-spacing: .08em; color: var(--cobre); margin-bottom: 12px; }
+.recurso h3 { font-family: var(--font-display); font-size: 21px; font-weight: 600; line-height: 1.3; color: #FFFFFF; margin-bottom: 10px; }
+.recurso p { font-size: 15px; line-height: 1.65; color: rgba(251, 246, 239, 0.8); }
+.recursos-footer { margin-top: 44px; display: flex; flex-direction: column; align-items: center; gap: 26px; text-align: center; }
+.recursos-footer p { max-width: 640px; font-size: 16px; line-height: 1.7; color: rgba(251, 246, 239, 0.86); }
+.recursos-footer .btn-cta { align-self: center; margin-bottom: 0; }
+@media (max-width: 1000px) { .recursos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .recursos-block { padding: 72px 0; }
+  .recursos-inner { padding: 0 20px; }
+  .recursos-grid { grid-template-columns: 1fr; gap: 14px; }
+  .recurso { padding: 22px 20px; }
+}
+
+/* ===== QUESTIONÁRIO ANTES DO WHATSAPP ===== */
+.quali { position: fixed; inset: 0; z-index: 10001; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.quali[hidden] { display: none; }
+.quali__backdrop { position: absolute; inset: 0; background: rgba(42, 4, 17, 0.72); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
+.quali__painel { position: relative; width: min(560px, 100%); max-height: calc(100vh - 48px); overflow: auto; background: var(--white); color: var(--dark);
+  border-radius: 18px; padding: 34px 32px 30px; box-shadow: 0 28px 90px rgba(42, 4, 17, 0.34); outline: 0; animation: quali-entra .35s var(--ease-out); }
+@keyframes quali-entra { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+.quali__fechar { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #F7F0E6;
+  color: var(--dark); font: 400 28px/1 Arial, sans-serif; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.quali__fechar:hover, .quali__fechar:focus-visible { background: #F2E6D8; color: #8A6A1C; }
+.quali__passo { font-size: 11.5px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #8A6A1C; padding-right: 48px; }
+.quali__barra { height: 3px; margin: 12px 48px 24px 0; border-radius: 3px; background: #F2E6D8; overflow: hidden; }
+.quali__barra span { display: block; height: 100%; width: 50%; background: linear-gradient(90deg, #D4B05A, #8A6A1C); transition: width .4s var(--ease-out); }
+.quali__titulo { font-family: var(--font-display); font-size: 25px; font-weight: 600; line-height: 1.3; color: var(--dark); }
+.quali__texto { margin-top: 12px; font-size: 15.5px; line-height: 1.65; color: #4A3A33; }
+.quali__opcoes { display: grid; gap: 10px; margin-top: 24px; }
+.quali__opcao { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; padding: 16px 18px; border-radius: 12px;
+  border: 1px solid rgba(58, 6, 24, 0.14); background: #FDF9F3; color: var(--dark); font: 600 15px/1.4 'Montserrat', Arial, sans-serif;
+  text-align: left; text-decoration: none; cursor: pointer; transition: border-color .2s ease, background-color .2s ease, transform .2s var(--ease-out); }
+.quali__opcao::after { content: ''; flex: 0 0 16px; height: 16px; opacity: .55;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233A0618' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat; }
+.quali__opcao:hover, .quali__opcao:focus-visible { border-color: #D4B05A; background: #F8EFE3; transform: translateX(2px); }
+.quali__opcao--whats { background: linear-gradient(115deg, #D4B05A, #8A6A1C); border-color: transparent; color: #FFFFFF; text-shadow: 0 1px 2px rgba(58, 6, 24, 0.28); }
+.quali__opcao--whats::after { opacity: 1; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E"); }
+.quali__opcao--whats:hover, .quali__opcao--whats:focus-visible { background: linear-gradient(115deg, #D4B05A, #8A6A1C); border-color: transparent; }
+.quali__voltar { margin-top: 18px; padding: 8px 0; border: 0; background: none; color: #8A6A1C; font: 600 13px/1.4 'Montserrat', Arial, sans-serif; letter-spacing: .04em; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .quali__painel { animation: none; } .quali__opcao { transition: none; } }
+@media (max-width: 480px) {
+  .quali { padding: 14px; align-items: flex-end; }
+  .quali__painel { padding: 28px 20px 22px; border-radius: 18px; }
+  .quali__titulo { font-size: 21px; }
+}
