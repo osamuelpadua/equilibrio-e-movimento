@@ -6,22 +6,24 @@ O site é estático. Segue a mesma estrutura e o mesmo CSS das LPs do Dr. August
 
 As duas páginas são geradas por `_build/build.py` a partir de `_build/conteudo.py`. Para mudar um texto, edite `conteudo.py` e rode `python _build/build.py`.
 
-| Página | Caminho | Domínio previsto |
+| Página | Pasta | Domínio |
 |---|---|---|
-| Dr. Dorivaldo Júnior | `/` (`index.html`) | `drdorivaldojr.com.br` |
-| Dra. Geovana Nunes | `/geovana` (`geovana/index.html`) | a definir |
+| Dr. Dorivaldo Júnior | `dorivaldo/index.html` | `drdorivaldojunior.com.br` |
+| Dra. Geovana Nunes | `geovana/index.html` | `drageovananunes.com.br` |
+
+Os dois domínios ficam no mesmo projeto da Vercel. O `vercel.json` olha o domínio acessado e serve a pasta certa na raiz (`/`), junto com o `llms.txt`, o `robots.txt` e o `sitemap.xml` de cada um. Não há `index.html` na raiz de propósito: na Vercel, um arquivo existente vence qualquer rewrite, e aí o domínio da Geovana abriria a página do Dorivaldo.
 
 ## Estrutura
 
 ```
-index.html              LP do Dr. Dorivaldo
+dorivaldo/index.html    LP do Dr. Dorivaldo
 geovana/index.html      LP da Dra. Geovana
 assets/style.css        CSS do modelo das LPs, na paleta da clínica
 _build/                 gerador das páginas (build.py + conteudo.py)
 assets/img/             logos, ícones, ilustrações compartilhadas
 assets/dorivaldo/       fotos e og-image do Dorivaldo
 assets/geovana/         fotos, ilustrações e og-image da Geovana
-llms.txt, geovana/llms.txt, robots.txt, sitemap.xml, vercel.json
+<pasta>/llms.txt, <pasta>/robots.txt, <pasta>/sitemap.xml, vercel.json
 ```
 
 ## Ajustes rápidos
@@ -30,19 +32,9 @@ llms.txt, geovana/llms.txt, robots.txt, sitemap.xml, vercel.json
 - **Pendências:** os trechos ainda não confirmados com o cliente estão marcados com `<span class="confirmar">[CONFIRMAR: …]</span>`. Para listar todos: `grep -rn "CONFIRMAR" --include=*.html .`
 - **Cores e fontes:** ficam em `assets/style.css` (bordô, dourado e creme; Playfair Display + Montserrat).
 
-## Quando o domínio da Geovana existir
+## Domínios
 
-1. Adicione o domínio ao projeto na Vercel.
-2. Em `vercel.json`, inclua um rewrite por host, para o domínio dela abrir a pasta `geovana/`:
-
-```json
-"rewrites": [
-  { "source": "/", "has": [{ "type": "host", "value": "DOMINIO-DA-GEOVANA" }], "destination": "/geovana" },
-  { "source": "/:path((?!assets/|favicon|apple-touch-icon|icon-512).*)", "has": [{ "type": "host", "value": "DOMINIO-DA-GEOVANA" }], "destination": "/geovana/:path" }
-]
-```
-
-3. Troque o `canonical`, o `og:image` e as URLs do JSON-LD em `geovana/index.html` pelo novo domínio, e atualize o `sitemap.xml`.
+Os dois domínios (com e sem `www`) estão no projeto `equilibrio-e-movimento` da Vercel. O `www` redireciona para o domínio sem `www`. O `vercel.json` também redireciona `/geovana` no domínio do Dorivaldo para o domínio da Geovana, e vice-versa, para a mesma página não existir em dois endereços.
 
 Enquanto o site estiver em `*.vercel.app`, o `vercel.json` envia `X-Robots-Tag: noindex`.
 

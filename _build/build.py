@@ -1,4 +1,4 @@
-# Gera index.html (Dr. Dorivaldo) e geovana/index.html (Dra. Geovana)
+# Gera dorivaldo/index.html (Dr. Dorivaldo) e geovana/index.html (Dra. Geovana)
 # a partir da estrutura da LP do Dr. Augusto (jose-augusto/index.html).
 # Uso: python _build/build.py
 import os
@@ -37,7 +37,6 @@ ENDERECO = 'R. Margarida, 30 - Jardim das Paineiras, Chavantes - SP'
 CEP = '18970-150'
 GEO = (-23.0436647, -49.7092004)
 MAPA_EMBED = 'https://www.google.com/maps?q=Cl%C3%ADnica%20Equil%C3%ADbrio%20e%20Movimento%2C%20R.%20Margarida%2C%2030%2C%20Chavantes%20-%20SP&z=17&output=embed'
-SITE = 'https://drdorivaldojr.com.br'
 
 
 def iniciais(nome):
@@ -169,6 +168,7 @@ def pagina(d):
             {txt}
           </a>'''
     a = d['assets']  # prefixo de caminho, sempre absoluto
+    SITE = d['url'].rstrip('/')  # domínio próprio de cada profissional
     # ---------- condições ----------
     conds = []
     for k, c in enumerate(d['condicoes']):
@@ -688,7 +688,8 @@ for d, mapa in ((DORIVALDO, temas.DORIVALDO), (GEOVANA, temas.GEOVANA)):
     destino = os.path.join(RAIZ, d['assets'].strip('/').replace('/', os.sep), 'style.css')
     open(destino, 'w', encoding='utf8').write('/* GERADO por _build/build.py a partir de assets/style.css. Não edite. */\n' + temas.tematizar(base_css, mapa))
 
-open(os.path.join(RAIZ, 'index.html'), 'w', encoding='utf8').write(relativo(temas.tematizar(pagina(DORIVALDO), temas.DORIVALDO), ''))
-os.makedirs(os.path.join(RAIZ, 'geovana'), exist_ok=True)
-open(os.path.join(RAIZ, 'geovana', 'index.html'), 'w', encoding='utf8').write(relativo(temas.tematizar(pagina(GEOVANA), temas.GEOVANA), '../'))
+# Cada página fica na sua pasta; o vercel.json liga cada domínio à pasta certa.
+for pasta, d, mapa in (('dorivaldo', DORIVALDO, temas.DORIVALDO), ('geovana', GEOVANA, temas.GEOVANA)):
+    os.makedirs(os.path.join(RAIZ, pasta), exist_ok=True)
+    open(os.path.join(RAIZ, pasta, 'index.html'), 'w', encoding='utf8').write(relativo(temas.tematizar(pagina(d), mapa), '../'))
 print('ok')
