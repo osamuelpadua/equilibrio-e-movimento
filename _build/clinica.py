@@ -18,6 +18,7 @@ def pagina_clinica(c, g):
         return f'<a href="{wa}" class="btn-cta{extra}" target="_blank" rel="noopener">{txt}</a>'
 
     h1 = ' '.join(f'<span class="h1-l{" gradient-text" if k == len(c["h1"]) - 1 else ""}">{l}</span>' for k, l in enumerate(c['h1']))
+    chips = '\n'.join(f'          <li><a href="#especialidades">{t}</a></li>' for t, _, _ in c['especialidades'])
     esp = []
     for k, (t, p, links) in enumerate(c['especialidades']):
         pro = ''.join(f'<a class="esp-perfil" href="{u}">Conheça {n} &rsaquo;</a>' for n, u in links)
@@ -86,9 +87,29 @@ def pagina_clinica(c, g):
     .logo-clinica {{ display: inline-block; line-height: 0; }}
     .logo-clinica img {{ height: 72px; width: auto; }}
     @media (max-width: 820px) {{ .logo-clinica img {{ height: 58px; }} }}
-    .hero--clinica .hero-content {{ grid-template-columns: 1fr; }}
-    .hero--clinica .hero-left {{ max-width: 760px; }}
-    .hero--clinica .hero-right {{ display: none; }}
+    .ch {{ position: relative; overflow: hidden; background: radial-gradient(120% 90% at 85% 10%, #F4E9DA 0%, #FBF6EF 55%, #FBF6EF 100%); color: #3A0618; border-bottom: 1px solid rgba(138, 106, 28, .18); }}
+    .ch-simbolo {{ position: absolute; right: -60px; top: 50%; transform: translateY(-46%); width: min(520px, 42vw); height: auto; opacity: .07; pointer-events: none; }}
+    .ch-inner {{ position: relative; max-width: 1200px; margin: 0 auto; padding: 28px 48px 96px; }}
+    .ch-topo {{ display: flex; align-items: center; justify-content: space-between; gap: 20px; }}
+    .ch-topo-link {{ font-size: 13px; font-weight: 600; letter-spacing: .06em; color: #8A6A1C; text-decoration: none; }}
+    .ch-conteudo {{ max-width: 780px; margin: 84px auto 0; text-align: center; }}
+    .ch-kicker {{ display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #8A6A1C; }}
+    .ch h1 {{ margin-top: 20px; font-family: 'Playfair Display', Georgia, serif; font-size: clamp(38px, 5.4vw, 64px); font-weight: 600; line-height: 1.1; color: #3A0618; }}
+    .ch h1 em {{ font-style: italic; color: #9A7B22; }}
+    .ch-sub {{ max-width: 620px; margin: 22px auto 0; font-size: 18px; line-height: 1.7; color: #5A3A3F; }}
+    .ch-acoes {{ display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 28px; margin-top: 34px; }}
+    .ch-sec {{ font-size: 14px; font-weight: 600; letter-spacing: .06em; color: #6E0B2F; text-decoration: none; border-bottom: 1px solid rgba(110, 11, 47, .35); padding-bottom: 3px; }}
+    .ch-sec:hover {{ border-color: #6E0B2F; }}
+    .ch-chips {{ list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 48px; }}
+    .ch-chips a {{ display: inline-block; padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #3A0618; text-decoration: none; background: #FFFFFF; border: 1px solid rgba(138, 106, 28, .25); transition: background .2s, color .2s; }}
+    .ch-chips a:hover {{ background: #3A0618; color: #FBF6EF; }}
+    @media (max-width: 820px) {{
+      .ch-inner {{ padding: 20px 22px 64px; }}
+      .ch-topo-link {{ display: none; }}
+      .ch-conteudo {{ margin-top: 48px; }}
+      .ch-sub {{ font-size: 16px; }}
+      .ch-simbolo {{ width: 300px; right: -90px; top: 30%; }}
+    }}
     .esp-acoes {{ display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 18px; }}
     .esp-acoes a {{ font-size: 13px; font-weight: 600; letter-spacing: .04em; text-decoration: none; color: #E3CB86; border-bottom: 1px solid rgba(227, 203, 134, .35); padding-bottom: 2px; }}
     .esp-acoes a:hover {{ color: #FFFFFF; border-color: #FFFFFF; }}
@@ -114,39 +135,27 @@ def pagina_clinica(c, g):
 
   <main id="conteudo">
   <!-- ======================== HERO ======================== -->
-  <section class="hero hero--clinica">
-    <div class="hero-bg" aria-hidden="true">
-      <div class="hero-ambient"><img src="/assets/img/hero-ambiente-v2.webp" srcset="/assets/img/hero-ambiente-v2-900.webp 900w, /assets/img/hero-ambiente-v2.webp 1600w" sizes="(max-width: 820px) 100vw, 64vw" alt="" width="1600" height="905"></div>
-      <div class="hero-spine"></div>
-      <div class="hero-light"></div>
-    </div>
-
-    <div class="hero-inner">
-      <header class="hero-header">
+  <section class="ch" aria-labelledby="ch-titulo">
+    <img class="ch-simbolo" src="/assets/img/simbolo-maca-equilibrio-movimento.svg" alt="" aria-hidden="true" width="530" height="614">
+    <div class="ch-inner">
+      <header class="ch-topo">
         <a class="logo-clinica" href="#" aria-label="Clínica Equilíbrio &amp; Movimento">
-          <img src="/assets/img/logo-horizontal-fundo-escuro.svg" alt="Clínica Equilíbrio &amp; Movimento" width="1021" height="272">
+          <img src="/assets/img/logo-horizontal-fundo-claro.svg" alt="Clínica Equilíbrio &amp; Movimento" width="1021" height="272">
         </a>
+        <a class="ch-topo-link" href="#contato">Rua Margarida, 30 · Chavantes-SP</a>
       </header>
 
-      <div class="hero-content">
-        <div class="hero-left">
-          <span class="hero-kicker">{c['kicker']}</span>
-          <h1>
-            {h1}
-          </h1>
-          <p class="subtext">
-            {c['subtext']}
-          </p>
+      <div class="ch-conteudo">
+        <span class="ch-kicker">{c['kicker']}</span>
+        <h1 id="ch-titulo">{c['h1'][0]} {c['h1'][1]} <em>{c['h1'][2]}</em></h1>
+        <p class="ch-sub">{c['subtext']}</p>
+        <div class="ch-acoes">
           {btn('Agende sua consulta')}
+          <a class="ch-sec" href="#especialidades">Ver especialidades</a>
         </div>
-        <div class="hero-right"></div>
-      </div>
-    </div>
-
-    <div class="hero-bar glass">
-      <div class="hero-bar-inner">
-        <h2 class="hero-bar-title"><span>{c['faixa'][0]}</span> <span>{c['faixa'][1]}</span> <strong>{c['faixa'][2]}</strong></h2>
-        <p class="hero-bar-text">{c['hero_bar']}</p>
+        <ul class="ch-chips" aria-label="Especialidades">
+{chips}
+        </ul>
       </div>
     </div>
   </section>
