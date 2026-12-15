@@ -1,9 +1,166 @@
 # Página geral da Clínica Equilíbrio & Movimento: especialidades, equipe,
 # como agendar, dúvidas e contato. Usa o CSS base (paleta original marsala e
-# dourado), sem tema pessoal. Chamada pelo build.py, que passa os seus globais
-# (ícones, endereço, script compartilhado).
+# dourado), sem tema pessoal, mais os componentes próprios desta página (prefixo cl-).
+# Chamada pelo build.py, que passa os seus globais (ícones, endereço, script).
 import json
 from urllib.parse import quote
+
+# Ícones das especialidades, na mesma ordem de CLINICA['especialidades'].
+_I = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{}</svg>'
+ICONES = [_I.format(p) for p in (
+    '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+    '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/>',
+    '<path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',
+    '<path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>',
+    '<path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/>',
+    '<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/>',
+)]
+I_WPP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.080c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.19 1.870.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35M12.05 21.5h-.01a9.4 9.4 0 0 1-4.8-1.31l-.34-.2-3.56.93.95-3.47-.22-.36A9.4 9.4 0 0 1 2.63 12C2.64 6.8 6.86 2.6 12.05 2.6c2.52 0 4.88.98 6.66 2.76A9.35 9.35 0 0 1 21.46 12c0 5.2-4.22 9.5-9.41 9.5m8.02-17.48A11.270 11.270 0 0 0 12.05.7C5.8.7.71 5.78.7 12.04c0 2 .52 3.95 1.52 5.67L.6 23.4l5.82-1.53a11.3 11.3 0 0 0 5.42 1.38h.01c6.25 0 11.34-5.08 11.34-11.34 0-3.03-1.18-5.88-3.32-8.020"/></svg>'
+I_SETA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'
+I_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>'
+I_RELOGIO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>'
+I_GRADE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>'
+
+CSS = '''
+    html { scroll-padding-top: 92px; }
+    .cl-wrap { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+    .cl-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--cobre-texto); }
+    .cl-eyebrow::before { content: ""; width: 26px; height: 1.5px; background: currentColor; }
+    .cl-eyebrow--claro { color: var(--cobre-claro); }
+    .cl-h2 { font-family: var(--font-display); font-size: clamp(30px, 3.4vw, 44px); font-weight: 600; line-height: 1.15; color: var(--marinho); margin-top: 14px; }
+    .cl-h2 em { font-style: italic; color: var(--cobre-texto); }
+    .cl-lead { margin-top: 16px; font-size: 17px; line-height: 1.7; color: var(--texto); }
+    .cl-head { max-width: 640px; margin: 0 auto 52px; text-align: center; }
+    .cl-head .cl-eyebrow::after { content: ""; width: 26px; height: 1.5px; background: currentColor; }
+
+    /* botões */
+    .cl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 28px; border-radius: 999px;
+      font-family: 'Montserrat', Arial, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; white-space: nowrap;
+      color: var(--marinho-3); background: linear-gradient(135deg, #E6CC85 0%, #D4B05A 55%, #BE9A45 100%);
+      box-shadow: 0 10px 24px -10px rgba(154, 123, 34, .7), inset 0 1px 0 rgba(255, 255, 255, .45); transition: transform .25s var(--ease-out), box-shadow .25s; }
+    .cl-btn:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -12px rgba(154, 123, 34, .8), inset 0 1px 0 rgba(255, 255, 255, .45); }
+    .cl-btn svg { width: 19px; height: 19px; flex: none; }
+    .cl-btn--escuro { color: var(--areia); background: var(--marinho); box-shadow: 0 10px 24px -12px rgba(58, 6, 24, .6); }
+    .cl-btn--escuro:hover { background: var(--marinho-2); box-shadow: 0 16px 30px -14px rgba(58, 6, 24, .7); }
+    .cl-btn--linha { color: var(--marinho); background: transparent; box-shadow: inset 0 0 0 1.5px rgba(58, 6, 24, .25); }
+    .cl-btn--linha:hover { box-shadow: inset 0 0 0 1.5px var(--marinho); }
+    .cl-btn--sm { min-height: 44px; padding: 0 20px; font-size: 12px; }
+    .cl-btn:focus-visible, .cl-link:focus-visible, .cl-nav a:focus-visible, .cl-tile:focus-visible { outline: 2px solid var(--cobre); outline-offset: 3px; }
+
+    /* cabeçalho fixo */
+    .cl-header { position: sticky; top: 0; z-index: 50; background: rgba(251, 246, 239, .88); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+      border-bottom: 1px solid rgba(58, 6, 24, .08); }
+    .cl-header .cl-wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 80px; }
+    .cl-logo { line-height: 0; flex: none; }
+    .cl-logo img { height: 50px; width: auto; }
+    .cl-nav { display: flex; gap: 32px; }
+    .cl-nav a { font-size: 14px; font-weight: 600; color: var(--marinho); text-decoration: none; opacity: .8; transition: opacity .2s; }
+    .cl-nav a:hover { opacity: 1; }
+
+    /* hero */
+    .cl-hero { position: relative; overflow: hidden; background: radial-gradient(90% 80% at 100% 0%, #F1E3CF 0%, rgba(241, 227, 207, 0) 60%), var(--areia); }
+    .cl-hero::after { content: ""; position: absolute; right: -180px; bottom: -220px; width: 560px; height: 560px; border-radius: 50%; background: radial-gradient(circle, rgba(212, 176, 90, .22), rgba(212, 176, 90, 0) 70%); pointer-events: none; }
+    .cl-hero .cl-wrap { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: 64px; padding-top: 72px; padding-bottom: 96px; }
+    .cl-hero h1 { margin-top: 22px; font-family: var(--font-display); font-size: clamp(40px, 5vw, 64px); font-weight: 600; line-height: 1.06; letter-spacing: -.01em; color: var(--marinho); }
+    .cl-hero h1 em { display: block; font-style: italic; color: var(--cobre-texto); }
+    .cl-hero .cl-lead { max-width: 520px; font-size: 18px; }
+    .cl-acoes { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+    .cl-fatos { list-style: none; display: flex; flex-wrap: wrap; gap: 14px 28px; margin-top: 40px; padding-top: 28px; border-top: 1px solid rgba(58, 6, 24, .1); }
+    .cl-fatos li { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; color: var(--texto); }
+    .cl-fatos svg { width: 20px; height: 20px; flex: none; color: var(--cobre-texto); }
+    .cl-painel { position: relative; padding: 30px; border-radius: 28px; background: #FFFFFF; box-shadow: 0 30px 70px -30px rgba(58, 6, 24, .35), 0 0 0 1px rgba(58, 6, 24, .05); }
+    .cl-painel-titulo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--cinza); }
+    .cl-tiles { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .cl-tile { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 14px; border-radius: 16px; text-decoration: none; color: var(--marinho);
+      font-size: 14px; font-weight: 600; line-height: 1.25; background: var(--areia); transition: background .2s, transform .2s var(--ease-out); }
+    .cl-tile:hover { background: #F3E7D6; transform: translateY(-2px); }
+    .cl-ico { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; color: var(--marinho-2); background: #FFFFFF; box-shadow: 0 0 0 1px rgba(154, 123, 34, .2); }
+    .cl-ico svg { width: 21px; height: 21px; }
+    .cl-painel-rodape { display: flex; align-items: center; gap: 14px; margin-top: 18px; padding: 16px 18px; border-radius: 16px; background: var(--grad-profundidade); color: var(--areia); }
+    .cl-painel-rodape p { flex: 1; font-size: 13.5px; line-height: 1.5; }
+    .cl-painel-rodape strong { display: block; font-family: var(--font-display); font-size: 17px; font-weight: 600; color: #FFFFFF; }
+    .cl-painel-rodape a { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; color: var(--marinho-3); background: var(--cobre); }
+    .cl-painel-rodape a svg { width: 22px; height: 22px; }
+
+    /* especialidades */
+    .cl-esp { padding: 112px 0; background: var(--grad-profundidade); }
+    .cl-esp .cl-h2 { color: #FFFFFF; }
+    .cl-esp .cl-h2 em { color: var(--cobre-claro); }
+    .cl-esp .cl-lead { color: rgba(251, 246, 239, .78); }
+    .cl-esp-grid { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .cl-esp-card { display: flex; flex-direction: column; padding: 30px 28px 26px; border-radius: 22px; background: rgba(251, 246, 239, .05); border: 1px solid rgba(251, 246, 239, .1); transition: background .25s, border-color .25s; }
+    .cl-esp-card:hover { background: rgba(251, 246, 239, .08); border-color: rgba(227, 203, 134, .3); }
+    .cl-esp-card .cl-ico { width: 52px; height: 52px; border-radius: 16px; color: var(--cobre-claro); background: rgba(212, 176, 90, .1); box-shadow: inset 0 0 0 1px rgba(212, 176, 90, .28); }
+    .cl-esp-card .cl-ico svg { width: 25px; height: 25px; }
+    .cl-esp-card h3 { margin-top: 22px; font-family: var(--font-display); font-size: 23px; font-weight: 600; color: #FFFFFF; }
+    .cl-esp-card p { margin-top: 10px; font-size: 15px; line-height: 1.65; color: rgba(251, 246, 239, .78); }
+    .cl-pros { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .cl-pros a { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--areia); text-decoration: none; background: rgba(251, 246, 239, .08); transition: background .2s; }
+    .cl-pros a:hover { background: rgba(251, 246, 239, .16); }
+    .cl-pros img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; object-position: top; }
+    .cl-link { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 22px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--cobre-claro); text-decoration: none; }
+    .cl-link svg { width: 16px; height: 16px; transition: transform .25s var(--ease-out); }
+    .cl-link:hover svg { transform: translateX(4px); }
+
+    /* equipe */
+    .cl-equipe { padding: 112px 0; background: var(--areia); }
+    .cl-eq-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 980px; margin: 0 auto; }
+    .cl-eq-card--pendente { grid-column: 1 / -1; }
+    .cl-eq-card { display: flex; align-items: center; gap: 18px; padding: 18px; border-radius: 22px; text-decoration: none; color: inherit; background: #FFFFFF;
+      box-shadow: 0 18px 40px -28px rgba(58, 6, 24, .35), 0 0 0 1px rgba(58, 6, 24, .05); transition: transform .25s var(--ease-out), box-shadow .25s; }
+    a.cl-eq-card:hover { transform: translateY(-3px); box-shadow: 0 24px 50px -28px rgba(58, 6, 24, .45), 0 0 0 1px rgba(58, 6, 24, .06); }
+    .cl-eq-card img { width: 112px; height: 112px; flex: none; border-radius: 18px; object-fit: cover; object-position: top; }
+    .cl-eq-txt { display: grid; gap: 4px; min-width: 0; }
+    .cl-eq-txt strong { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--marinho); }
+    .cl-eq-txt small { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--cobre-texto); }
+    .cl-eq-txt > span { font-size: 14px; line-height: 1.5; color: var(--texto); }
+    .cl-eq-txt em { margin-top: 4px; font-style: normal; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; color: var(--marinho-2); }
+    .cl-eq-card--pendente { background: transparent; box-shadow: none; border: 1.5px dashed rgba(154, 123, 34, .4); }
+    .cl-eq-card--pendente .cl-ico { width: 96px; height: 96px; border-radius: 18px; color: var(--cobre-texto); background: rgba(212, 176, 90, .1); box-shadow: none; }
+    .cl-eq-card--pendente .cl-ico svg { width: 34px; height: 34px; }
+
+    /* CTA final */
+    .cl-cta { margin-top: 72px; }
+    .cl-cta-box { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 52px 56px; border-radius: 32px; background: var(--grad-brasa); color: var(--areia); }
+    .cl-cta-box h2 { font-family: var(--font-display); font-size: clamp(28px, 3vw, 38px); font-weight: 600; line-height: 1.15; color: #FFFFFF; }
+    .cl-cta-box p { margin-top: 10px; font-size: 16px; line-height: 1.6; color: rgba(251, 246, 239, .82); max-width: 520px; }
+    .contact-brand .contact-logo { height: 52px; width: auto; }
+
+    @media (max-width: 1080px) {
+      .cl-nav { display: none; }
+      .cl-hero .cl-wrap { grid-template-columns: 1fr; gap: 48px; padding-top: 56px; }
+      .cl-hero .cl-lead { max-width: 640px; }
+      .cl-painel { max-width: 640px; }
+      .cl-esp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      html { scroll-padding-top: 76px; }
+      .cl-wrap { padding: 0 20px; }
+      .cl-header .cl-wrap { height: 68px; }
+      .cl-logo img { height: 40px; }
+      .cl-header .cl-btn--sm { min-height: 42px; padding: 0 16px; }
+      .cl-hero .cl-wrap { gap: 36px; padding-top: 40px; padding-bottom: 64px; }
+      .cl-hero h1 { font-size: clamp(36px, 10.5vw, 44px); }
+      .cl-eyebrow { font-size: 11px; letter-spacing: .14em; }
+      .cl-eyebrow::before { width: 18px; }
+      .cl-hero .cl-lead { font-size: 16.5px; }
+      .cl-acoes { flex-direction: column; }
+      .cl-acoes .cl-btn { width: 100%; }
+      .cl-fatos { flex-direction: column; gap: 12px; margin-top: 32px; padding-top: 24px; }
+      .cl-painel { padding: 18px; border-radius: 22px; }
+      .cl-tiles { gap: 8px; }
+      .cl-tile { flex-direction: column; align-items: flex-start; gap: 10px; min-height: 0; padding: 14px; font-size: 13.5px; }
+      .cl-esp, .cl-equipe { padding: 72px 0; }
+      .cl-head { margin-bottom: 36px; }
+      .cl-esp-grid, .cl-eq-grid { grid-template-columns: 1fr; gap: 14px; }
+      .cl-esp-card { padding: 24px 22px 22px; }
+      .cl-eq-card { padding: 14px; gap: 14px; }
+      .cl-eq-card img, .cl-eq-card--pendente .cl-ico { width: 80px; height: 80px; }
+      .cl-cta { margin-top: 48px; }
+      .cl-cta-box { flex-direction: column; align-items: stretch; text-align: center; padding: 40px 24px; border-radius: 24px; }
+      .cl-cta-box .cl-btn { width: 100%; }
+    }
+'''
 
 
 def pagina_clinica(c, g):
@@ -14,26 +171,34 @@ def pagina_clinica(c, g):
         return f"https://wa.me/{c['whats']}?text={quote(m)}"
     wa = wa_msg(c['msg'])
 
-    def btn(txt='Agendar consulta', extra=''):
-        return f'<a href="{wa}" class="btn-cta{extra}" target="_blank" rel="noopener">{txt}</a>'
+    def btn(txt, mod='', icone=I_WPP, href=None, externo=True):
+        alvo = ' target="_blank" rel="noopener"' if externo else ''
+        return f'<a href="{href or wa}" class="cl-btn{mod}"{alvo}>{icone}<span>{txt}</span></a>'
 
-    h1 = ' '.join(f'<span class="h1-l{" gradient-text" if k == len(c["h1"]) - 1 else ""}">{l}</span>' for k, l in enumerate(c['h1']))
-    chips = '\n'.join(f'          <li><a href="#especialidades">{t}</a></li>' for t, _, _ in c['especialidades'])
-    esp = []
+    fotos = {u: foto for _, _, _, foto, u in c['equipe']}
+    tiles, cards = [], []
     for k, (t, p, links) in enumerate(c['especialidades']):
-        pro = ''.join(f'<a class="esp-perfil" href="{u}">Conheça {n} &rsaquo;</a>' for n, u in links)
+        tiles.append(f'          <li><a class="cl-tile" href="#esp-{k + 1}"><span class="cl-ico">{ICONES[k]}</span>{t}</a></li>')
+        pros = ''.join(f'<a href="{u}"><img src="{fotos.get(u, "")}" alt="" width="26" height="26" loading="lazy">{n}</a>' for n, u in links)
+        pros = f'<div class="cl-pros">{pros}</div>' if pros else ''
         agendar = wa_msg(f'Olá! Vim pelo site da clínica e gostaria de agendar: {t}.')
-        esp.append(f'''        <li class="recurso">
-          <span class="recurso-num">{k + 1:02d}</span>
+        cards.append(f'''        <li class="cl-esp-card" id="esp-{k + 1}">
+          <span class="cl-ico">{ICONES[k]}</span>
           <h3>{t}</h3>
           <p>{p}</p>
-          <div class="esp-acoes">{pro}<a class="esp-agendar" href="{agendar}" target="_blank" rel="noopener">Agendar {t.lower()} &rsaquo;</a></div>
+          {pros}
+          <a class="cl-link" href="{agendar}" target="_blank" rel="noopener">Agendar {t.lower()} {I_SETA}</a>
         </li>''')
-    equipe = '\n'.join(f'''        <a class="eq-card" href="{u}">
-          <img src="{foto}" loading="lazy" decoding="async" width="400" height="400" alt="{n}">
-          <span class="eq-info"><strong>{n}</strong><small>{reg}</small><span>{area}</span><em>Ver página &rsaquo;</em></span>
+    equipe = '\n'.join(f'''        <a class="cl-eq-card" href="{u}">
+          <img src="{foto}" loading="lazy" decoding="async" width="192" height="192" alt="{n}">
+          <span class="cl-eq-txt"><strong>{n}</strong><small>{reg}</small><span>{area}</span><em>Ver página completa &rsaquo;</em></span>
         </a>''' for n, reg, area, foto, u in c['equipe'])
-    cards = '\n'.join(f'''        <div class="card">
+    equipe += f'''
+        <div class="cl-eq-card cl-eq-card--pendente">
+          <span class="cl-ico">{I_GRADE}</span>
+          <span class="cl-eq-txt"><strong>Toda a equipe</strong><span>{c['equipe_pendente']}</span></span>
+        </div>'''
+    passos = '\n'.join(f'''        <div class="card">
           <div class="card-icon">{CARD_ICONS[k]}</div>
           <h3>{t}</h3>
           <p>{p}</p>
@@ -65,7 +230,7 @@ def pagina_clinica(c, g):
   <meta name="description" content="{c['description']}">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <link rel="canonical" href="{c['url']}">
-  <meta name="theme-color" content="#3A0618">
+  <meta name="theme-color" content="#FBF6EF">
   <meta name="format-detection" content="telephone=no">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:type" content="website">
@@ -83,106 +248,81 @@ def pagina_clinica(c, g):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap">
   <link rel="stylesheet" href="/assets/style.css">
-  <style>
-    .logo-clinica {{ display: inline-block; line-height: 0; }}
-    .logo-clinica img {{ height: 72px; width: auto; }}
-    @media (max-width: 820px) {{ .logo-clinica img {{ height: 58px; }} }}
-    .ch {{ position: relative; overflow: hidden; background: radial-gradient(120% 90% at 85% 10%, #F4E9DA 0%, #FBF6EF 55%, #FBF6EF 100%); color: #3A0618; border-bottom: 1px solid rgba(138, 106, 28, .18); }}
-    .ch-simbolo {{ position: absolute; right: -60px; top: 50%; transform: translateY(-46%); width: min(520px, 42vw); height: auto; opacity: .07; pointer-events: none; }}
-    .ch-inner {{ position: relative; max-width: 1200px; margin: 0 auto; padding: 28px 48px 96px; }}
-    .ch-topo {{ display: flex; align-items: center; justify-content: space-between; gap: 20px; }}
-    .ch-topo-link {{ font-size: 13px; font-weight: 600; letter-spacing: .06em; color: #8A6A1C; text-decoration: none; }}
-    .ch-conteudo {{ max-width: 780px; margin: 84px auto 0; text-align: center; }}
-    .ch-kicker {{ display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #8A6A1C; }}
-    .ch h1 {{ margin-top: 20px; font-family: 'Playfair Display', Georgia, serif; font-size: clamp(38px, 5.4vw, 64px); font-weight: 600; line-height: 1.1; color: #3A0618; }}
-    .ch h1 em {{ font-style: italic; color: #9A7B22; }}
-    .ch-sub {{ max-width: 620px; margin: 22px auto 0; font-size: 18px; line-height: 1.7; color: #5A3A3F; }}
-    .ch-acoes {{ display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 28px; margin-top: 34px; }}
-    .ch-sec {{ font-size: 14px; font-weight: 600; letter-spacing: .06em; color: #6E0B2F; text-decoration: none; border-bottom: 1px solid rgba(110, 11, 47, .35); padding-bottom: 3px; }}
-    .ch-sec:hover {{ border-color: #6E0B2F; }}
-    .ch-chips {{ list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 48px; }}
-    .ch-chips a {{ display: inline-block; padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #3A0618; text-decoration: none; background: #FFFFFF; border: 1px solid rgba(138, 106, 28, .25); transition: background .2s, color .2s; }}
-    .ch-chips a:hover {{ background: #3A0618; color: #FBF6EF; }}
-    @media (max-width: 820px) {{
-      .ch-inner {{ padding: 20px 22px 64px; }}
-      .ch-topo-link {{ display: none; }}
-      .ch-conteudo {{ margin-top: 48px; }}
-      .ch-sub {{ font-size: 16px; }}
-      .ch-simbolo {{ width: 300px; right: -90px; top: 30%; }}
-    }}
-    .esp-acoes {{ display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 18px; }}
-    .esp-acoes a {{ font-size: 13px; font-weight: 600; letter-spacing: .04em; text-decoration: none; color: #E3CB86; border-bottom: 1px solid rgba(227, 203, 134, .35); padding-bottom: 2px; }}
-    .esp-acoes a:hover {{ color: #FFFFFF; border-color: #FFFFFF; }}
-    .equipe-block {{ padding: 96px 0; background: #FBF6EF; }}
-    .equipe-inner {{ max-width: 1100px; margin: 0 auto; padding: 0 48px; text-align: center; }}
-    .equipe-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 340px)); justify-content: center; gap: 24px; margin-top: 40px; }}
-    .eq-card {{ display: flex; flex-direction: column; text-align: left; text-decoration: none; color: inherit; border-radius: 18px; overflow: hidden; background: #FFFFFF; box-shadow: 0 18px 40px -24px rgba(58, 6, 24, .35); transition: transform .3s; }}
-    .eq-card:hover {{ transform: translateY(-4px); }}
-    .eq-card img {{ width: 100%; height: 300px; object-fit: cover; object-position: top; }}
-    .eq-info {{ display: grid; gap: 6px; padding: 22px 24px 26px; }}
-    .eq-info strong {{ font-family: 'Playfair Display', Georgia, serif; font-size: 22px; color: #3A0618; }}
-    .eq-info small {{ font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #8A6A1C; }}
-    .eq-info em {{ font-style: normal; font-size: 13px; font-weight: 600; color: #6E0B2F; margin-top: 6px; }}
-    .equipe-pendente {{ margin-top: 32px; font-size: 15px; line-height: 1.7; }}
-    @media (max-width: 820px) {{ .equipe-block {{ padding: 64px 0; }} .equipe-inner {{ padding: 0 22px; }} }}
-    .contact-brand .contact-logo {{ height: 52px; width: auto; }}
-  </style>
+  <style>{CSS}  </style>
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
-  <div class="top-bar"></div>
+  <header class="cl-header">
+    <div class="cl-wrap">
+      <a class="cl-logo" href="#" aria-label="Clínica Equilíbrio &amp; Movimento, início">
+        <img src="/assets/img/logo-horizontal-fundo-claro.svg" alt="Clínica Equilíbrio &amp; Movimento" width="1021" height="272">
+      </a>
+      <nav class="cl-nav" aria-label="Seções">
+        <a href="#especialidades">Especialidades</a>
+        <a href="#equipe">Equipe</a>
+        <a href="#como-funciona">Como agendar</a>
+        <a href="#contato">Contato</a>
+      </nav>
+      {btn('Agendar', ' cl-btn--escuro cl-btn--sm')}
+    </div>
+  </header>
 
   <main id="conteudo">
   <!-- ======================== HERO ======================== -->
-  <section class="ch" aria-labelledby="ch-titulo">
-    <img class="ch-simbolo" src="/assets/img/simbolo-maca-equilibrio-movimento.svg" alt="" aria-hidden="true" width="530" height="614">
-    <div class="ch-inner">
-      <header class="ch-topo">
-        <a class="logo-clinica" href="#" aria-label="Clínica Equilíbrio &amp; Movimento">
-          <img src="/assets/img/logo-horizontal-fundo-claro.svg" alt="Clínica Equilíbrio &amp; Movimento" width="1021" height="272">
-        </a>
-        <a class="ch-topo-link" href="#contato">Rua Margarida, 30 · Chavantes-SP</a>
-      </header>
-
-      <div class="ch-conteudo">
-        <span class="ch-kicker">{c['kicker']}</span>
-        <h1 id="ch-titulo">{c['h1'][0]} {c['h1'][1]} <em>{c['h1'][2]}</em></h1>
-        <p class="ch-sub">{c['subtext']}</p>
-        <div class="ch-acoes">
-          {btn('Agende sua consulta')}
-          <a class="ch-sec" href="#especialidades">Ver especialidades</a>
+  <section class="cl-hero" aria-labelledby="cl-titulo">
+    <div class="cl-wrap">
+      <div>
+        <span class="cl-eyebrow"><span>{c['kicker']}</span></span>
+        <h1 id="cl-titulo">{c['h1'][0]} {c['h1'][1]} <em>{c['h1'][2]}</em></h1>
+        <p class="cl-lead">{c['subtext']}</p>
+        <div class="cl-acoes">
+          {btn('Agendar pelo WhatsApp')}
+          {btn('Ver especialidades', ' cl-btn--linha', icone=I_SETA, href='#especialidades', externo=False)}
         </div>
-        <ul class="ch-chips" aria-label="Especialidades">
-{chips}
+        <ul class="cl-fatos">
+          <li>{I_PIN}Rua Margarida, 30 · Chavantes-SP</li>
+          <li>{I_RELOGIO}Seg. a sex., das 8h às 18h</li>
         </ul>
+      </div>
+
+      <div class="cl-painel">
+        <p class="cl-painel-titulo">Especialidades <span>{len(c['especialidades']):02d}</span></p>
+        <ul class="cl-tiles">
+{chr(10).join(tiles)}
+        </ul>
+        <div class="cl-painel-rodape">
+          <p><strong>Não sabe com quem marcar?</strong>Conte o que sente e a recepção indica o profissional.</p>
+          <a href="{wa}" target="_blank" rel="noopener" aria-label="Falar com a recepção pelo WhatsApp">{I_WPP}</a>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- ======================== ESPECIALIDADES ======================== -->
-  <section class="recursos-block" id="especialidades">
-    <div class="recursos-inner">
-      <div class="recursos-header">
-        <span class="condition-tag">Especialidades</span>
-        <h2 class="recursos-title">Tudo o que a clínica <em>atende</em></h2>
-        <p class="recursos-intro">Profissionais de diferentes áreas da saúde no mesmo endereço, em Chavantes.</p>
+  <section class="cl-esp" id="especialidades">
+    <div class="cl-wrap">
+      <div class="cl-head">
+        <span class="cl-eyebrow cl-eyebrow--claro">Especialidades</span>
+        <h2 class="cl-h2">Tudo o que a clínica <em>atende</em></h2>
+        <p class="cl-lead">Profissionais de diferentes áreas da saúde no mesmo endereço, em Chavantes.</p>
       </div>
-      <ul class="recursos-grid">
-{chr(10).join(esp)}
+      <ul class="cl-esp-grid">
+{chr(10).join(cards)}
       </ul>
     </div>
   </section>
 
   <!-- ======================== EQUIPE ======================== -->
-  <section class="equipe-block" id="equipe">
-    <div class="equipe-inner">
-      <span class="tagline">Equipe</span>
-      <h2 class="treatment-title">Quem cuida de você</h2>
-      <div class="equipe-grid">
+  <section class="cl-equipe" id="equipe">
+    <div class="cl-wrap">
+      <div class="cl-head">
+        <span class="cl-eyebrow">Equipe</span>
+        <h2 class="cl-h2">Quem cuida <em>de você</em></h2>
+      </div>
+      <div class="cl-eq-grid">
 {equipe}
       </div>
-      <p class="equipe-pendente">{c['equipe_pendente']}</p>
     </div>
   </section>
 
@@ -190,14 +330,11 @@ def pagina_clinica(c, g):
   <section class="treatment-block" id="como-funciona">
     <div class="treatment-inner">
       <div class="treatment-header">
-        <span class="tagline">Como funciona</span>
-        <h2 class="treatment-title">Agendar é simples</h2>
+        <span class="tagline">Como agendar</span>
+        <h2 class="treatment-title">Simples, em três passos</h2>
       </div>
       <div class="cards-grid">
-{cards}
-      </div>
-      <div class="treatment-footer">
-        {btn('Agendar consulta', ' btn-cta--center')}
+{passos}
       </div>
     </div>
   </section>
@@ -212,12 +349,14 @@ def pagina_clinica(c, g):
       <div class="faq-list">
 {faqs}
       </div>
-      <div class="faq-footer">
-        <div class="faq-divider"></div>
-        <div class="faq-cta-row">
-          <p class="faq-cta-text"><strong>Ficou alguma dúvida?</strong> Chame no WhatsApp e agende sua consulta.</p>
-          {btn('Falar no WhatsApp')}
+    </div>
+    <div class="cl-wrap cl-cta">
+      <div class="cl-cta-box">
+        <div>
+          <h2>Agende sua consulta</h2>
+          <p>Fale com a recepção pelo WhatsApp e encontre o horário e o profissional certos para você.</p>
         </div>
+        {btn('Agendar pelo WhatsApp')}
       </div>
     </div>
   </section>

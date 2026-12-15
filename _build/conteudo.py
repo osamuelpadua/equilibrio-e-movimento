@@ -226,7 +226,7 @@ CLINICA = dict(
     whats='5514997658867',
     tel=C('WhatsApp da recepção'),
     msg='Olá! Vim pelo site da Clínica Equilíbrio & Movimento e gostaria de agendar uma consulta.',
-    kicker='Clínica de saúde em Chavantes-SP',
+    kicker='Clínica de saúde em <span class="nowrap">Chavantes-SP</span>',
     h1=['Cuidado completo', 'para você e', 'sua família'],
     subtext='Fisioterapia, psicologia, clínica médica, fonoaudiologia, nutrição e estética no mesmo endereço, para você cuidar da saúde sem precisar ir a vários lugares.',
     faixa=('Sua saúde', 'em um só', 'lugar'),
@@ -241,8 +241,8 @@ CLINICA = dict(
         ('Estética', 'Cuidados com a pele e com o bem-estar. ' + C('quais procedimentos são oferecidos'), []),
     ],
     equipe=[
-        ('Dr. Dorivaldo Júnior', 'Fisioterapeuta · CREFITO-3 375173-F', 'Coluna, hérnia de disco, dor lombar e ciático.', '/assets/dorivaldo/dr-dorivaldo-perfil.webp', 'https://drdorivaldojunior.com.br/'),
-        ('Dra. Geovana Nunes', 'Fisioterapeuta · CREFITO-3 387092-F', 'DTM, bruxismo, dor cervical e hérnia cervical.', '/assets/geovana/dra-geovana-perfil.webp', 'https://drageovananunes.com.br/'),
+        ('Dr. Dorivaldo Júnior', 'Fisioterapeuta · <span class="nowrap">CREFITO-3 375173-F</span>', 'Coluna, hérnia de disco, dor lombar e ciático.', '/assets/dorivaldo/dr-dorivaldo-perfil.webp', 'https://drdorivaldojunior.com.br/'),
+        ('Dra. Geovana Nunes', 'Fisioterapeuta · <span class="nowrap">CREFITO-3 387092-F</span>', 'DTM, bruxismo, dor cervical e hérnia cervical.', '/assets/geovana/dra-geovana-perfil.webp', 'https://drageovananunes.com.br/'),
     ],
     equipe_pendente='Psicólogas, médica clínica geral, fonoaudiólogas, nutricionista e estética: ' + C('nome, foto e registro profissional de cada um'),
     etapas=[
