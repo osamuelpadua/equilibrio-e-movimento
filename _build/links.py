@@ -84,7 +84,7 @@ def pagina_links(d, g):
 <body>
   <div class="top-bar"></div>
   <main class="lk">
-    <img class="lk-foto" src="{a}{d['foto']}-perfil.webp" width="224" height="224" alt="{d['nome']}">
+    <img class="lk-foto" src="{a}{d['foto']}-links.webp" width="448" height="448" alt="{d['nome']}">
     <h1>{d['nome']}</h1>
     <p class="lk-reg">Clínica Equilíbrio &amp; Movimento</p>
     <ul class="lk-lista">
