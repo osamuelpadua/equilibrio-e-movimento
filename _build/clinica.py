@@ -62,8 +62,7 @@ def pagina_clinica(c, g):
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{c['title']}</title>
   <meta name="description" content="{c['description']}">
-  <!-- noindex até a clínica ter domínio próprio -->
-  <meta name="robots" content="noindex, follow">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <link rel="canonical" href="{c['url']}">
   <meta name="theme-color" content="#3A0618">
   <meta name="format-detection" content="telephone=no">

@@ -218,9 +218,8 @@ GEOVANA = dict(
 
 # ---------------------------------------------------------------------------
 # Página da clínica (visão geral das especialidades). Paleta original da clínica.
-# Enquanto a clínica não tiver domínio, a página fica em /clinica com noindex.
 CLINICA = dict(
-    url='https://equilibrio-e-movimento.vercel.app/clinica',  # trocar quando o domínio da clínica for escolhido
+    url='https://clinicaequilibriomovimento.com.br/',
     title='Clínica Equilíbrio & Movimento em Chavantes | Fisioterapia, Psicologia, Nutrição e mais',
     description='Clínica Equilíbrio & Movimento, em Chavantes (SP): fisioterapia, psicologia infantil, jovem e adulto, clínica médica geral, fonoaudiologia, nutrição e estética no mesmo lugar.',
     # Número provisório (WhatsApp do Dr. Dorivaldo) até a clínica informar o da recepção.
@@ -234,7 +233,7 @@ CLINICA = dict(
     hero_bar='Agende pelo WhatsApp: a recepção indica o profissional certo para o que você precisa.',
     especialidades=[
         ('Fisioterapia', 'Tratamento de dores na coluna, hérnia de disco, dores na mandíbula (DTM), bruxismo e dores no pescoço.',
-         [('Dr. Dorivaldo Júnior', '../dorivaldo/'), ('Dra. Geovana Nunes', '../geovana/')]),
+         [('Dr. Dorivaldo Júnior', 'https://drdorivaldojunior.com.br/'), ('Dra. Geovana Nunes', 'https://drageovananunes.com.br/')]),
         ('Psicologia', 'Atendimento psicológico para crianças, jovens e adultos, em um espaço acolhedor e reservado.', []),
         ('Clínica médica geral', 'Consulta com médica clínica geral para cuidar da sua saúde no dia a dia e fazer o acompanhamento de rotina.', []),
         ('Fonoaudiologia', 'Avaliação e acompanhamento da fala, da linguagem, da voz e da deglutição. ' + C('público atendido: crianças, adultos ou ambos'), []),
@@ -242,8 +241,8 @@ CLINICA = dict(
         ('Estética', 'Cuidados com a pele e com o bem-estar. ' + C('quais procedimentos são oferecidos'), []),
     ],
     equipe=[
-        ('Dr. Dorivaldo Júnior', 'Fisioterapeuta · CREFITO-3 375173-F', 'Coluna, hérnia de disco, dor lombar e ciático.', '/assets/dorivaldo/dr-dorivaldo-perfil.webp', '../dorivaldo/'),
-        ('Dra. Geovana Nunes', 'Fisioterapeuta · CREFITO-3 387092-F', 'DTM, bruxismo, dor cervical e hérnia cervical.', '/assets/geovana/dra-geovana-perfil.webp', '../geovana/'),
+        ('Dr. Dorivaldo Júnior', 'Fisioterapeuta · CREFITO-3 375173-F', 'Coluna, hérnia de disco, dor lombar e ciático.', '/assets/dorivaldo/dr-dorivaldo-perfil.webp', 'https://drdorivaldojunior.com.br/'),
+        ('Dra. Geovana Nunes', 'Fisioterapeuta · CREFITO-3 387092-F', 'DTM, bruxismo, dor cervical e hérnia cervical.', '/assets/geovana/dra-geovana-perfil.webp', 'https://drageovananunes.com.br/'),
     ],
     equipe_pendente='Psicólogas, médica clínica geral, fonoaudiólogas, nutricionista e estética: ' + C('nome, foto e registro profissional de cada um'),
     etapas=[
