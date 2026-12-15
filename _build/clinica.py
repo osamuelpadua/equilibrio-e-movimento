@@ -408,6 +408,7 @@ def pagina_clinica(c, g):
     {WPP_SVG}
   </a>
 
+{g['questionario'](c).replace('O tratamento é presencial', 'O atendimento é presencial')}
 {MODAL_E_SCRIPT}</body>
 </html>
 '''
