@@ -10,6 +10,7 @@ As duas páginas são geradas por `_build/build.py` a partir de `_build/conteudo
 |---|---|---|
 | Dr. Dorivaldo Júnior | `dorivaldo/index.html` | `drdorivaldojunior.com.br` |
 | Dra. Geovana Nunes | `geovana/index.html` | `drageovananunes.com.br` |
+| Clínica Equilíbrio & Movimento | `clinica/index.html` | a definir (por enquanto `/clinica`, com `noindex`) |
 
 Os dois domínios ficam no mesmo projeto da Vercel. O `vercel.json` olha o domínio acessado e serve a pasta certa na raiz (`/`), junto com o `llms.txt`, o `robots.txt` e o `sitemap.xml` de cada um. Não há `index.html` na raiz de propósito: na Vercel, um arquivo existente vence qualquer rewrite, e aí o domínio da Geovana abriria a página do Dorivaldo.
 
@@ -18,6 +19,7 @@ Os dois domínios ficam no mesmo projeto da Vercel. O `vercel.json` olha o domí
 ```
 dorivaldo/index.html    LP do Dr. Dorivaldo
 geovana/index.html      LP da Dra. Geovana
+clinica/index.html      página geral da clínica (gerada por _build/clinica.py, CSS base sem paleta pessoal)
 assets/style.css        CSS do modelo das LPs, na paleta da clínica
 _build/                 gerador das páginas (build.py + conteudo.py)
 assets/img/             logos, ícones, ilustrações compartilhadas

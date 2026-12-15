@@ -214,3 +214,49 @@ GEOVANA = dict(
         ('Onde fica o consultório?', 'O consultório fica na Clínica Equilíbrio &amp; Movimento, na Rua Margarida, 30, Jardim das Paineiras, em Chavantes/SP. O atendimento é presencial e com hora marcada, agendada pelo WhatsApp (14) 99877-6632.'),
     ],
 )
+
+
+# ---------------------------------------------------------------------------
+# Página da clínica (visão geral das especialidades). Paleta original da clínica.
+# Enquanto a clínica não tiver domínio, a página fica em /clinica com noindex.
+CLINICA = dict(
+    url='https://equilibrio-e-movimento.vercel.app/clinica',  # trocar quando o domínio da clínica for escolhido
+    title='Clínica Equilíbrio & Movimento em Chavantes | Fisioterapia, Psicologia, Nutrição e mais',
+    description='Clínica Equilíbrio & Movimento, em Chavantes (SP): fisioterapia, psicologia infantil, jovem e adulto, clínica médica geral, fonoaudiologia, nutrição e estética no mesmo lugar.',
+    # Número provisório (WhatsApp do Dr. Dorivaldo) até a clínica informar o da recepção.
+    whats='5514997658867',
+    tel=C('WhatsApp da recepção'),
+    msg='Olá! Vim pelo site da Clínica Equilíbrio & Movimento e gostaria de agendar uma consulta.',
+    kicker='Clínica Equilíbrio &amp; Movimento · Chavantes-SP',
+    h1=['Cuidado completo', 'para você e', 'sua família'],
+    subtext='Fisioterapia, psicologia, clínica médica, fonoaudiologia, nutrição e estética no mesmo endereço, para você cuidar da saúde sem precisar ir a vários lugares.',
+    faixa=('Sua saúde', 'em um só', 'lugar'),
+    hero_bar='Agende pelo WhatsApp: a recepção indica o profissional certo para o que você precisa.',
+    especialidades=[
+        ('Fisioterapia', 'Tratamento de dores na coluna, hérnia de disco, dores na mandíbula (DTM), bruxismo e dores no pescoço.',
+         [('Dr. Dorivaldo Júnior', '../dorivaldo/'), ('Dra. Geovana Nunes', '../geovana/')]),
+        ('Psicologia', 'Atendimento psicológico para crianças, jovens e adultos, em um espaço acolhedor e reservado.', []),
+        ('Clínica médica geral', 'Consulta com médica clínica geral para cuidar da sua saúde no dia a dia e fazer o acompanhamento de rotina.', []),
+        ('Fonoaudiologia', 'Avaliação e acompanhamento da fala, da linguagem, da voz e da deglutição. ' + C('público atendido: crianças, adultos ou ambos'), []),
+        ('Nutrição', 'Orientação alimentar individual, de acordo com a sua rotina e os seus objetivos de saúde.', []),
+        ('Estética', 'Cuidados com a pele e com o bem-estar. ' + C('quais procedimentos são oferecidos'), []),
+    ],
+    equipe=[
+        ('Dr. Dorivaldo Júnior', 'Fisioterapeuta · CREFITO-3 375173-F', 'Coluna, hérnia de disco, dor lombar e ciático.', '/assets/dorivaldo/dr-dorivaldo-perfil.webp', '../dorivaldo/'),
+        ('Dra. Geovana Nunes', 'Fisioterapeuta · CREFITO-3 387092-F', 'DTM, bruxismo, dor cervical e hérnia cervical.', '/assets/geovana/dra-geovana-perfil.webp', '../geovana/'),
+    ],
+    equipe_pendente='Psicólogas, médica clínica geral, fonoaudiólogas, nutricionista e estética: ' + C('nome, foto e registro profissional de cada um'),
+    etapas=[
+        ('Fale com a clínica <br>pelo WhatsApp', 'Conte o que você está sentindo ou qual especialidade procura. Não precisa saber o nome do problema.'),
+        ('Agendamos com <br>o profissional certo', 'A recepção indica o profissional mais indicado para o seu caso e o melhor horário para você.'),
+        ('Atendimento presencial <br>em Chavantes', 'Você é atendido na clínica, com hora marcada, em um ambiente tranquilo e acolhedor.'),
+    ],
+    horario='Segunda a sexta, das 8h às 18h, com hora marcada. ' + C('horário de cada especialidade'),
+    faq=[
+        ('Quais especialidades a clínica atende?', 'Fisioterapia, psicologia (infantil, jovem e adulto), clínica médica geral, fonoaudiologia, nutrição e estética.'),
+        ('A clínica atende convênio?', 'A fisioterapia é particular, com nota fiscal para você pedir o reembolso ao seu plano, se ele oferecer. Para as outras especialidades: ' + C('quais atendem convênio e quais são particulares')),
+        ('A clínica atende crianças?', 'Sim. A psicologia atende crianças, jovens e adultos. ' + C('outras especialidades que atendem crianças')),
+        ('Preciso de encaminhamento médico?', 'Para a fisioterapia, não: o fisioterapeuta é profissional de primeiro contato. ' + C('se alguma outra especialidade pede encaminhamento')),
+        ('Como faço para agendar?', 'Chame no WhatsApp, diga qual especialidade procura ou o que está sentindo, e a recepção indica o profissional e o horário.'),
+    ],
+)
