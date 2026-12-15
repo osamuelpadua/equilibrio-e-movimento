@@ -170,6 +170,26 @@
   ],
   "rewrites": [
     {
+      "source": "/:p(links|bio)",
+      "has": [
+        {
+          "type": "host",
+          "value": "drdorivaldojunior\\.com\\.br"
+        }
+      ],
+      "destination": "/dorivaldo/links"
+    },
+    {
+      "source": "/:p(links|bio)",
+      "has": [
+        {
+          "type": "host",
+          "value": "drageovananunes\\.com\\.br"
+        }
+      ],
+      "destination": "/geovana/links"
+    },
+    {
       "source": "/",
       "has": [
         {

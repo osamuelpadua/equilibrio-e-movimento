@@ -671,6 +671,7 @@ import sys  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from conteudo import DORIVALDO, GEOVANA, CLINICA  # noqa: E402
 import clinica  # noqa: E402
+import links  # noqa: E402
 
 
 def relativo(pag, prefixo):
@@ -693,6 +694,9 @@ for d, mapa in ((DORIVALDO, temas.DORIVALDO), (GEOVANA, temas.GEOVANA)):
 for pasta, d, mapa in (('dorivaldo', DORIVALDO, temas.DORIVALDO), ('geovana', GEOVANA, temas.GEOVANA)):
     os.makedirs(os.path.join(RAIZ, pasta), exist_ok=True)
     open(os.path.join(RAIZ, pasta, 'index.html'), 'w', encoding='utf8').write(relativo(temas.tematizar(pagina(d), mapa), '../'))
+    # Página de links da bio (abre em /links e /bio no domínio da pessoa)
+    os.makedirs(os.path.join(RAIZ, pasta, 'links'), exist_ok=True)
+    open(os.path.join(RAIZ, pasta, 'links', 'index.html'), 'w', encoding='utf8').write(relativo(temas.tematizar(links.pagina_links(d, globals()), mapa), '../../'))
 # Página da clínica: CSS base, sem paleta pessoal.
 os.makedirs(os.path.join(RAIZ, 'clinica'), exist_ok=True)
 open(os.path.join(RAIZ, 'clinica', 'index.html'), 'w', encoding='utf8').write(relativo(clinica.pagina_clinica(CLINICA, globals()), '../'))
