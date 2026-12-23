@@ -683,6 +683,30 @@ def relativo(pag, prefixo):
 
 import temas  # noqa: E402
 
+# Google Tag Manager: um container por domínio (cada um tem sua conta de anúncios).
+# Deixe vazio enquanto o gestor de tráfego não mandar o ID; a página sai sem GTM.
+GTM = {
+    'dorivaldo': '',              # drdorivaldojunior.com.br
+    'geovana': 'GTM-NDTJKCCT',    # drageovananunes.com.br
+    'clinica': '',                # clinicaequilibriomovimento.com.br
+}
+
+
+def com_gtm(pag, pasta):
+    """Coloca o snippet oficial do GTM no início do <head> e o <noscript> logo após o <body>."""
+    gid = GTM.get(pasta)
+    if not gid:
+        return pag
+    head = ("<head>\n  <!-- Google Tag Manager -->\n"
+            "  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});"
+            "var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;"
+            "j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);"
+            f"}})(window,document,'script','dataLayer','{gid}');</script>\n  <!-- End Google Tag Manager -->")
+    body = ("<body>\n  <!-- Google Tag Manager (noscript) -->\n"
+            f'  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={gid}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>\n'
+            "  <!-- End Google Tag Manager (noscript) -->")
+    return pag.replace('<head>', head, 1).replace('<body>', body, 1)
+
 # CSS de cada profissional: a base (assets/style.css) com a paleta pessoal aplicada.
 # Edite sempre a base; os arquivos assets/<pessoa>/style.css são gerados.
 base_css = open(os.path.join(RAIZ, 'assets', 'style.css'), encoding='utf8').read()
@@ -693,11 +717,11 @@ for d, mapa in ((DORIVALDO, temas.DORIVALDO), (GEOVANA, temas.GEOVANA)):
 # Cada página fica na sua pasta; o vercel.json liga cada domínio à pasta certa.
 for pasta, d, mapa in (('dorivaldo', DORIVALDO, temas.DORIVALDO), ('geovana', GEOVANA, temas.GEOVANA)):
     os.makedirs(os.path.join(RAIZ, pasta), exist_ok=True)
-    open(os.path.join(RAIZ, pasta, 'index.html'), 'w', encoding='utf8').write(relativo(temas.tematizar(pagina(d), mapa), '../'))
+    open(os.path.join(RAIZ, pasta, 'index.html'), 'w', encoding='utf8').write(com_gtm(relativo(temas.tematizar(pagina(d), mapa), '../'), pasta))
     # Página de links da bio (abre em /links e /bio no domínio da pessoa)
     os.makedirs(os.path.join(RAIZ, pasta, 'links'), exist_ok=True)
-    open(os.path.join(RAIZ, pasta, 'links', 'index.html'), 'w', encoding='utf8').write(relativo(temas.tematizar(links.pagina_links(d, globals()), mapa), '../../'))
+    open(os.path.join(RAIZ, pasta, 'links', 'index.html'), 'w', encoding='utf8').write(com_gtm(relativo(temas.tematizar(links.pagina_links(d, globals()), mapa), '../../'), pasta))
 # Página da clínica: CSS base, sem paleta pessoal.
 os.makedirs(os.path.join(RAIZ, 'clinica'), exist_ok=True)
-open(os.path.join(RAIZ, 'clinica', 'index.html'), 'w', encoding='utf8').write(relativo(clinica.pagina_clinica(CLINICA, globals()), '../'))
+open(os.path.join(RAIZ, 'clinica', 'index.html'), 'w', encoding='utf8').write(com_gtm(relativo(clinica.pagina_clinica(CLINICA, globals()), '../'), 'clinica'))
 print('ok')
